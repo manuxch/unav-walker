@@ -61,7 +61,7 @@ __N0__ 0.5 1 1.273239545 0.13 __mus__ __mud__ 0.5
 timeStep: 0.004427188738  // T/500, T = 1/0.45175395 = 2.2135944 (500 pasos por período; un cuadro a 2000 fps = 5 pasos)
 tMax: __tMax__  // cota: la simulación termina antes, tras periodos_registro períodos
 tBlock: 750.0
-t_Register: 750.0  // mínimo; el registro empieza según granos_registro
+t_Register: 1300.0  // mínimo (el frente aguas abajo llega a 25 d hacia t~1200); el registro empieza según granos_registro
 maxGranosDesc: 0  // 0 = deshabilitado; >0 = detener cuando salgan N granos
 pIter: 60
 vIter: 60
@@ -78,13 +78,15 @@ fondo_medicion: F
 continuous_physics: F
 
 # Eliminación de los granos descargados (sin paredes laterales aguas abajo)
-# [y_eliminacion]: se eliminan debajo de esta altura. Se monitorean 40 d
-#     debajo del orificio; 10 d más abajo, para no perturbar lo medido.
+# [y_eliminacion]: se eliminan debajo de esta altura. Se monitorean 25 d
+#     debajo del orificio (celdas_y_min, reg_fuera_y); 10 d más abajo, para no perturbar lo medido.
 # [granos_registro]: el registro empieza al inicio del primer período con
 #     esta cantidad de granos o menos en el silo.
 # [periodos_registro]: la simulación termina tras estos períodos registrados.
 # [paredes_moviles]: T = el silo y la tapa se mueven con la base.
-y_eliminacion: -50
+y_eliminacion: -35
+celdas_y_min: -25
+reg_fuera_y: -25
 granos_registro: 2000
 periodos_registro: 40
 paredes_moviles: __paredes__
@@ -104,6 +106,9 @@ paredes_moviles: __paredes__
 # [n_bin_perfiles]: bines de esos perfiles
 # [freq_save_contacts]: fuerzas de contacto (fc_*.dat)
 # [save_ve_freq]: velocidades y energías (.ve)
+# [save_base_freq]: > 0 = tabla de la base (frames_<dirID>/base_<pre>.dat):
+#     una fila por frame (cada esta cantidad de pasos) con xB, vB, aB en el
+#     eje y del simulador.
 # [check_balance_freq]: chequeo de balance de impulso por grano
 #     (frames_<dirID>/balance_<preFrameFile>.dat)
 # [save_energy]: balance de energía de la base por período y por fase
@@ -120,6 +125,7 @@ freq_perfiles: 0
 n_bin_perfiles: 40
 freq_save_contacts: 5
 save_ve_freq: 5
+save_base_freq: 5
 check_balance_freq: 0
 save_energy: T
 # [save_power]: potencia exacta de los contactos (columnas nuevas en energy_*)

@@ -4,7 +4,7 @@
 #SBATCH --output=flx_%A_%a.out
 #SBATCH --ntasks=1
 #SBATCH --mem-per-cpu=1gb
-#SBATCH --time=8-24:0:0
+#SBATCH --time=2-0:0:0
 #SBATCH --array=0-__N__
 
 echo "SLURM_JOBID: " $SLURM_JOBID
