@@ -12,7 +12,7 @@
 #   - frames_<dirID>/<pre>_*       (.xy, .sxy, .ve)
 #   - frames_<dirID>/fc_<pre>_*    (contactos)
 #   - frames_<dirID>/wall_force_<pre>.dat, balance_<pre>.dat,
-#     energy_<pre>.dat, energy_fase_<pre>.dat, potencia_celdas_<pre>.dat*,
+#     energy_<pre>.dat, energy_fase_<pre>.dat, base_<pre>.dat, potencia_celdas_<pre>.dat*,
 #     potencia_pares_<pre>.dat* (si existen)
 #   - fluxFile y pf_file (si existen);
 #   - la salida estándar de SLURM flx_<job>_<i>.out, con i el índice de
@@ -75,7 +75,7 @@ for pfile in "$@"; do
   find "$frames" -maxdepth 1 -type f \
     \( -name "${pre}_*" -o -name "fc_${pre}_*" \
     -o -name "wall_force_${pre}.dat" -o -name "balance_${pre}.dat" \
-    -o -name "energy_${pre}.dat" -o -name "energy_fase_${pre}.dat" \
+    -o -name "energy_${pre}.dat" -o -name "base_${pre}.dat" -o -name "energy_fase_${pre}.dat" \
     -o -name "potencia_celdas_${pre}.dat*" -o -name "potencia_pares_${pre}.dat*" \) |
     sort >>"$lista"
   n_frames=$(($(wc -l <"$lista") - 1))
