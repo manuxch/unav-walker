@@ -5,6 +5,8 @@
 #
 # Corre un silo chico (H = 8, R = 3, 25 granos, Gamma = 3) con paredes móviles,
 # save_power, .fz cada 5 pasos y mapas, comprimido, y verifica que:
+#  - base_<pre>.dat: una fila por frame, con t igual al de los .fz y xB, vB, aB
+#    consistentes entre sí (vB = dxB/dt, aB = dvB/dt) y con la señal;
 #  - existen los archivos y las columnas son las esperadas;
 #  - en cada grano de cada .fz y en cada celda, la potencia de los contactos
 #    es T_in - D + P_par (lo que recibe de otros granos, menos la disipación,
@@ -30,7 +32,7 @@ sed -e 's/^dirID: .*/dirID: pw/' -e 's/^tMax: .*/tMax: 45.0/' \
   -e 's/^freq_save_contacts: .*/freq_save_contacts: 0/' -e 's/^check_balance_freq: .*/check_balance_freq: 0/' \
   -e 's/^save_ve_freq: .*/save_ve_freq: 0/' -e 's/^packing_fraction_out_freq: .*/packing_fraction_out_freq: 0/' \
   -e 's/^freq_perfiles: .*/freq_perfiles: 0/' "$BASE" > p.in
-printf 'save_energy: T\r\nsave_power: T\r\nsave_fz_freq: 5\r\nsave_power_maps: T\r\nparedes_moviles: T\r\ncomprimir_salidas: T\r\nreg_cuna_h: 3\r\nceldas_x_max: 10\r\nceldas_y_min: -10\r\n' >> p.in
+printf 'save_energy: T\r\nsave_power: T\r\nsave_fz_freq: 5\r\nsave_base_freq: 5\r\nsave_power_maps: T\r\nparedes_moviles: T\r\ncomprimir_salidas: T\r\nreg_cuna_h: 3\r\nceldas_x_max: 10\r\nceldas_y_min: -10\r\n' >> p.in
 "$BIN" p.in > out.txt 2>&1
 fails=0
 fallo() { echo "FALLA: $1"; fails=$((fails + 1)); }
@@ -65,6 +67,19 @@ awk -v n="$n_c" 'BEGIN { exit (n < 24.99 || n > 25.01) }' || fallo "granos en la
 read -r d_p w_p < <(zcat $D/potencia_pares_frm.dat.gz | awk -v nb="$nb" '!/^#/ { d += $6; w += $7 } END { printf "%.8e %.8e\n", d / nb, w / nb }')
 awk -v a="$d_c" -v b="$d_p" 'BEGIN { exit (a - b > 1e-6 * a || b - a > 1e-6 * a) }' || fallo "D de celdas ($d_c) y de pares ($d_p) difieren"
 awk -v a="$w_c" -v b="$w_p" 'BEGIN { exit (a - b > 1e-6 * a || b - a > 1e-6 * a) }' || fallo "W_par de celdas ($w_c) y de pares ($w_p) difieren"
+
+# Tabla de la base: t como los .fz, y xB, vB, aB consistentes entre sí
+nb_rows=$(grep -vc '^#' $D/base_frm.dat)
+((nb_rows == nfz || nb_rows == nfz + 1)) || fallo "base: $nb_rows filas, $nfz .fz"
+t_fz=$(zcat $D/frm_00300*.fz.gz | awk '/^# nStep/ { for (i = 1; i < NF; i++) if ($i == "t:") { print $(i + 1); exit } }')
+res=$(awk -v tf="$t_fz" '!/^#/ { n++; t[n] = $3; x[n] = $6; v[n] = $7; a[n] = $8; if (($3 - tf)^2 < 1e-12) hit++ }
+  END { for (i = 2; i < n; i++) { dv = (x[i+1] - x[i-1]) / (t[i+1] - t[i-1]); da = (v[i+1] - v[i-1]) / (t[i+1] - t[i-1])
+          e1 = dv - v[i]; if (e1 < 0) e1 = -e1; if (e1 > m1) m1 = e1; e2 = da - a[i]; if (e2 < 0) e2 = -e2; if (e2 > m2) m2 = e2
+          if (v[i] > vm) vm = v[i]; if (a[i] > am) am = a[i] }
+        print hit + 0, m1 / vm, m2 / am }' $D/base_frm.dat)
+read -r hit e_v e_a <<< "$res"
+((hit == 1)) || fallo "base: el instante $t_fz del .fz no está en la tabla ($hit)"
+awk -v a="$e_v" -v b="$e_a" 'BEGIN { exit (a > 2e-2 || b > 2e-2) }' || fallo "base: xB, vB, aB inconsistentes ($e_v, $e_a)"
 
 # Totales frente al archivo de energía (por unidad de tiempo)
 read -r d_e w_e < <(grep -v '^#' $D/energy_frm.dat | awk '{ if ($4 > m) m = $4; np[NR] = $4; dd[NR] = $17 + $18; ww[NR] = $16 }

@@ -31,6 +31,9 @@ las salidas son idénticas byte a byte a las de la versión 3.4
 - `save_power_maps` (`potencia_celdas_<pre>.dat`, `potencia_pares_<pre>.dat`):
   potencia por celdas de un diámetro y por fase sobre dos períodos (separa
   períodos pares e impares), y flujos de energía entre ocho regiones.
+- `save_base_freq` (`base_<pre>.dat`): posición, velocidad y aceleración de
+  la base en cada frame, en el eje y del simulador (`xB = -MovBase.x`, así
+  que un ajuste biarmónico da `phi + pi`), para el análisis de los cuadros.
 - `bin/grano_aislado`: deriva y movilidad de un disco solo sobre la base,
   con Karnopp y con Coulomb.
 - `scripts/params-potencia.tpl`, `start-potencia.sh`, `submit-potencia.tpl`:

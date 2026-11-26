@@ -16,11 +16,13 @@
 
 #pragma once
 
+#include "base_friction.hpp"
 #include "global_setup.hpp"
 
 #include <box2d/box2d.h>
 
 #include <cstdint>
+#include <fstream>
 #include <string>
 
 /*! Entero con 6 dígitos y ceros a la izquierda (numeración de frames). */
@@ -47,6 +49,22 @@ void save_frame(b2World *w, int n_frame, int n_step, const GlobalSetup &gs);
  */
 void save_velocities(int n_frame, double t, uint32_t n_step, b2World *w,
                      const GlobalSetup &gs);
+
+/*! \brief Tabla de la base (`base_<pre>.dat`): una fila por frame con la
+ * posición, velocidad y aceleración de la base en las coordenadas del
+ * simulador (eje y; la base se mueve en -y respecto de la excitación
+ * `base_excitation`), para analizar los frames sin reconstruir la señal.
+ * Columnas: "frame n_step t fase periodo xB vB aB".
+ */
+class BaseLog {
+ public:
+  /*! Escribe una fila (abre el archivo y la cabecera en la primera). */
+  void write(const GlobalSetup &gs, int n_frame, uint32_t n_step, double t,
+             const MovBase &base);
+
+ private:
+  std::ofstream fout_;
+};
 
 /*! \brief Guarda las fuerzas de contacto (`fc_<pre>_<frame>.dat`), una línea
  * por punto de contacto:

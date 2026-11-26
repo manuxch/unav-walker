@@ -111,6 +111,7 @@ public:
   int n_bin_perfiles = 1;             //!< Bines de los perfiles en el orificio
   int save_ve_freq = 0;               //!< Frecuencia de .ve
   int save_contact_freq = 0;          //!< Frecuencia de fc_*.dat
+  int save_base_freq = 0;             //!< Frecuencia de base_<pre>.dat
   int save_tensors_freq = 0;          //!< Frecuencia de .sxy
   int check_balance_freq = 0;         //!< Frecuencia del chequeo de balance
   bool save_energy = false;           //!< Balance de energía de la base

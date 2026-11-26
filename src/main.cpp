@@ -159,6 +159,7 @@ int main(int argc, char *argv[]) {
   ContactPower power;                // potencia exacta de los contactos
   if (gs.save_power) energy.attach(&power);
   FzFrames fz_frames(gs);
+  BaseLog base_log;
   PowerMaps power_maps(gs);
   const bool save_fz = gs.pot.fz_freq > 0;
   std::string power_header; // procedencia de los mapas (se fija al empezar)
@@ -194,7 +195,7 @@ int main(int argc, char *argv[]) {
   };
   const bool any_output =
       save_frm || save_ve || gs.save_contact_freq || gs.save_tensors_freq ||
-      gs.pot.fz_freq;
+      gs.pot.fz_freq || gs.save_base_freq;
   auto every = [&n_step](int freq) { return freq && !(n_step % freq); };
 
   while (t < gs.t_max && !fin_registro(t) &&
@@ -240,6 +241,8 @@ int main(int argc, char *argv[]) {
         save_velocities(n_frame, t, n_step, &world, gs);
       if (save_fz && every(gs.pot.fz_freq))
         fz_frames.write(&world, n_frame, t, n_step);
+      if (every(gs.save_base_freq))
+        base_log.write(gs, n_frame, n_step, t, base);
       if (every(gs.freq_perfiles)) {
         update_outlet_profiles(&world, vel_0.data(), pf_0.data(),
                                bin_count.data(), gs.n_bin_perfiles, gs.silo.r);

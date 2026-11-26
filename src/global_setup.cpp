@@ -152,6 +152,7 @@ void GlobalSetup::load(const string &input_file) {
       {"n_bin_perfiles:", false},
       {"save_ve_freq:", false},
       {"freq_save_contacts:", false},
+      {"save_base_freq:", false},
       {"save_tensors_freq:", false},
       {"check_balance_freq:", false},
       {"save_energy:", false},
@@ -334,6 +335,7 @@ void GlobalSetup::load(const string &input_file) {
   freq_perfiles = opt_freq("freq_perfiles:");
   save_ve_freq = opt_freq("save_ve_freq:");
   save_contact_freq = opt_freq("freq_save_contacts:");
+  save_base_freq = opt_freq("save_base_freq:");
   save_tensors_freq = opt_freq("save_tensors_freq:");
   check_balance_freq = opt_freq("check_balance_freq:");
   save_energy = has("save_energy:") ? B("save_energy:") : false;
@@ -456,6 +458,9 @@ void GlobalSetup::print() const {
        << save_tensors_freq << endl;
   cout << "# \t Frecuencia de guardado de fuerzas de contacto: "
        << save_contact_freq << endl;
+  if (save_base_freq > 0)
+    cout << "# \t Frecuencia de guardado de la tabla de la base: "
+         << save_base_freq << endl;
   cout << "# \t Frecuencia del chequeo de balance de fuerzas: "
        << check_balance_freq << endl;
   cout << "# \t Balance de energía: " << (save_energy ? "Sí" : "No") << endl;

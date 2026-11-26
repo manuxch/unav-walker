@@ -143,6 +143,33 @@ void save_velocities(int n_frame, double t, uint32_t n_step, b2World *w,
   }
 }
 
+void BaseLog::write(const GlobalSetup &gs, int n_frame, uint32_t n_step,
+                    double t, const MovBase &base) {
+  if (!fout_.is_open()) {
+    fout_.open("frames_" + gs.dir_id + "/base_" + gs.pre_frame_file + ".dat");
+    fout_ << provenance_header(gs, t, n_step, n_frame);
+    fout_ << "# Base: eje y del simulador. xB, vB, aB: posición, velocidad y "
+             "aceleración de la base,\n"
+             "# el opuesto de MovBase (la base se mueve en -y): "
+             "aB = -Gamma g [rho sin(w t) + (1 - rho) sin(2 w t + phi)], "
+             "vB = d xB / dt.\n"
+          << "# Gamma = " << gs.silo.gamma << ", rho = " << gs.silo.rho
+          << ", phi = " << gs.silo.phi << ", f = " << gs.silo.frec
+          << ", g = " << gs.g << ".\n"
+          << "# t es el instante del frame (inicio del paso), igual al de los "
+             ".ve y .fz.\n"
+             "# Con paredes móviles las paredes siguen xB(t + dt) como "
+             "posición objetivo.\n"
+             "# fase = w t mod 2 pi; periodo = floor(f t).\n"
+             "# frame n_step t fase periodo xB vB aB\n";
+  }
+  const double w = 2 * b2_pi * gs.silo.frec;
+  const double fase = std::fmod(w * t, 2 * b2_pi);
+  fout_ << std::setprecision(12) << n_frame << " " << n_step << " " << t << " "
+        << fase << " " << static_cast<long>(std::floor(gs.silo.frec * t)) << " "
+        << -base.x << " " << -base.v << " " << -base.a << "\n";
+}
+
 void save_contacts(b2World *w, double t, uint32_t n_step, int n_frame,
                    const GlobalSetup &gs) {
   ogzstream fout(frame_path(gs, "fc_", n_frame, ".dat"), gs.comprimir_salidas);

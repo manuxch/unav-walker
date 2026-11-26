@@ -135,6 +135,7 @@ un valor fuera de rango terminan el programa con un mensaje de error.
 | `packing_fraction_out_freq`, `pf_file` | no (0) | Packing fraction |
 | `freq_perfiles`, `n_bin_perfiles` | no (0) | Perfiles de ocupación y velocidad sobre el orificio |
 | `save_ve_freq` | no (0) | Frecuencia de `.ve` |
+| `save_base_freq` | no (0) | Frecuencia de `base_<pre>.dat`: por frame, `n_step t fase periodo xB vB aB` de la base en el eje y del simulador (`xB = -MovBase.x`; un ajuste biarmónico de `xB` da `phi + pi` respecto de `fase_phi`) |
 | `freq_save_contacts` | no (0) | Frecuencia de `fc_*.dat` |
 | `save_tensors_freq` | no (0) | Frecuencia de `.sxy` |
 | `check_balance_freq` | no (0) | Frecuencia del chequeo de balance |
