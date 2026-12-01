@@ -1,0 +1,34 @@
+# Estado de la validación de la potencia de contacto (actualizado 2026-12-01)
+
+## Hecho
+- Código v3.5 y tanda de producción pushed (main = origin/main en `3dfda57`).
+- 9 corridas `pot-*` terminadas en el cluster y verificadas (40 períodos, balance cerrado, caudal estacionario).
+- Análisis tipo cámara (sin ruido) contra la potencia exacta: ROI |x| ≤ 9.3 cm, −10 ≤ y ≤ 20 cm.
+- Tablas de la guía del coautor generadas para los 9 casos; prueba de ida y vuelta OK en `pot-090-f`, `pot-230-m`, `pot-090-p`.
+- Informe `validacion-potencia.tex/.pdf` y plan v3 (`run-unav-walker/2026-12/plan-validacion-potencia.pdf`; v2 guardada como `-v2`).
+
+## Cierre del informe (hecho el 2026-12-01, sin commitear)
+1. [hecho] Explicación del déficit: cobertura x fidelidad (sección 5.4 del informe). Las muestras con |v−vB|<1 cm/s son ~51% de las muestras y llevan ~47% de P (no se concentra la potencia en ellas). Con umbral 0.3 cm/s (sin ruido) la inferida/exacta es 0.93/1.08/1.02 (090-f/m/p).
+2. [hecho] Diagrama de flujo de energía y disipación por fase (figuras/flujo-energia.pdf, disipacion-fase.pdf).
+3. [hecho] Auditoría de los números del texto contra resumen.json (corregidos 0.55→0.57, 0.82→0.81, orden de r en 090-p).
+4. [hecho] Prueba de ida y vuelta OK en los 9 casos (proc/test_tablas_6casos.log + los 3 anteriores).
+5. [hecho] Manifiesto `tablas/corridas.csv` y `tablas/README.md` (copia en docs/validacion-potencia/README-tablas.md).
+6. [hecho] Película de muestra `/data/manuel/granular/anal-unav/proc/pelicula/pot-090-f.mp4` (2 períodos, exacta vs inferida; avance rápido fuera de los pulsos; script scripts/pelicula.py).
+Cambios sin commitear en docs/validacion-potencia/ (tex, figuras.py, tablas.tex, figuras/, scripts/, README-tablas.md, ESTADO.md); el pdf se ignora en git. El plan (fuera del repo) también se actualizó.
+
+## Pendiente, con valor por defecto "no" (solo si se pide)
+Película completa, rotación, 1000/500 fps, movilidad (`grano_aislado`), tablas en unidades experimentales, parametrizar rutas de los scripts, revisión del coautor.
+
+## Rutas
+- Salidas crudas: `/data/manuel/granular/anal-unav/resultados/*.tar`; extraídas en `casos/<caso>/`.
+- Procesado: `proc/<caso>/` (CSV, JSON, figuras), `proc/<caso>.npz`, scripts en `proc/scripts/` (copia en `docs/validacion-potencia/scripts/`).
+- Tablas de la guía: `tablas/<caso>/`.
+- Paquete del coautor: `/home/manuel/granular/run-unav-walker/2026-12/analisis_sintetico/`.
+
+## Resultado principal
+La inferencia recupera la forma de la potencia (r celda a celda 0.82–0.93 en el pulso) pero solo el 19–31% de la total con paredes fijas y el 54–62% con móviles; solo ve los instantes con |v−vB| > 1 cm/s (47–59% de las muestras).
+
+- [hecho] Paso 1: las muestras con |v−vB|<1 cm/s son ~51% de las muestras y llevan ~47% de P (paredes fijas): la potencia no se concentra en ellas, es proporcional. El déficit de la inferida viene de (cobertura) x (fidelidad); con umbral 0.1 cm/s (sin ruido) la inferida/exacta total es 1.12 (090-f), 1.17 (090-m), 1.01 (090-p); con 0.3 cm/s, 0.93, 1.08, 1.02. Resultados en proc/pot-*_umbral*/ y proc/clases_deslizamiento.json. La hipótesis de "la potencia se concentra en las muestras sin deslizamiento" queda REFUTADA.
+- [en curso] Paso 4: prueba de ida y vuelta en 6 casos (proc/test_tablas_6casos.log).
+- [hecho] Paso 2: figuras `flujo-energia.pdf` y `disipacion-fase.pdf` (figuras.py). Cascada en 090-f: lecho alto → lecho bajo 5.7 → cuña 3.4 → chorro 0.7 (mgd/período); en 090-m las paredes entregan 75 (35.7 a costados, 37.5 a lecho bajo) y el lecho bajo cede 15 al lecho alto.
+- [en curso] Paso 6: película `proc/pelicula/pot-090-f.mp4` (script proc/scripts/pelicula.py; 2 períodos, exacta vs inferida, gris = no inferible).

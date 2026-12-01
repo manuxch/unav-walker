@@ -88,6 +88,32 @@ for c in casos:
         L.append(f"\\code{{{nombre(c)}}} & {f['ventana']} & {w} & {f['pendiente']:.2f} & {f['ordenada']:.1f} & {f['r']:.2f} & {f['celdas']} \\\\\n")
     L.append('\\addlinespace\n')
 L.append('\\bottomrule\\end{tabular}}\n')
+
+# ---------------- cobertura x fidelidad
+L.append('\\newcommand{\\tabcobfid}{\\begin{tabular}{@{}lrrr@{}}\\toprule\n Caso & cobertura & fidelidad & inferida / exacta \\\\\n & exacta (desl.) / exacta & inferida (desl.) / exacta (desl.) & \\\\\\midrule\n')
+for c in casos:
+    t = R[c]['regiones']['TOTAL']
+    L.append(f"\\code{{{nombre(c)}}} & {t['exacta_desl']/t['exacta']:.2f} & {t['inf_desl']/t['exacta_desl']:.2f} & {t['inf_desl']/t['exacta']:.2f} \\\\\n")
+L.append('\\bottomrule\\end{tabular}}\n')
+
+# ---------------- umbral de deslizamiento (prueba puntual)
+L.append('\\newcommand{\\tabumbral}{\\begin{tabular}{@{}lrrrrrr@{}}\\toprule\n Caso & umbral (cm/s) & deslizando & cobertura & fidelidad & inferida / exacta & $r$ por bin \\\\\\midrule\n')
+for c in ('pot-090-f', 'pot-090-m', 'pot-090-p'):
+    for u, suf in ((1, ''), (0.3, '_umbral0.3'), (0.1, '_umbral0.1')):
+        S = json.load(open(f'{root}/proc/{c}{suf}/resumen.json')); t = S['regiones']['TOTAL']
+        L.append(f"\\code{{{nombre(c)}}} & {u:g} & {100*S['frac_deslizando']:.0f}\\,\\% & {t['exacta_desl']/t['exacta']:.2f} & {t['inf_desl']/t['exacta_desl']:.2f} & {t['inf_desl']/t['exacta']:.2f} & {S['fase40']['r']:.2f} \\\\\n")
+    L.append('\\addlinespace\n')
+L.append('\\bottomrule\\end{tabular}}\n')
+
+# ---------------- potencia por clase de |v - vB|
+CD = json.load(open(f'{root}/proc/clases_deslizamiento.json'))
+def tab_clases(nom_cmd, c):
+    s = f'\\newcommand{{\\{nom_cmd}}}{{\\begin{{tabular}}{{@{{}}lrrr@{{}}}}\\toprule\n $|\\vect{{v}}-\\vect{{v}}_B|$ (cm/s) & muestras & potencia & disipación \\\\\\midrule\n'
+    for q in CD[c]['clases']:
+        s += f"{q['clase'].replace('-', '--')} & {100*q['frac_muestras']:.0f}\\,\\% & {100*q['frac_P']:.0f}\\,\\% & {100*q['frac_D']:.0f}\\,\\% \\\\\n"
+    return s + '\\bottomrule\\end{tabular}}\n'
+L.append(tab_clases('tabclasesfija', 'pot-090-f')); L.append(tab_clases('tabclasespro', 'pot-090-p'))
+
 txt = ''.join(L)
 txt = re.sub(r'(?<![\w\\-])-(?=\d)', '$-$', txt).replace('$-$0.00 ', '0.00 ').replace('$-$0.00\\', '0.00\\')
 open(f'{out}/tablas.tex', 'w').write(txt)
@@ -119,4 +145,58 @@ fig.savefig(f'{out}/figuras/totales.pdf'); plt.close(fig)
 # ---------------- mapas: copiar las figuras de validar.py
 for c in ('pot-090-f', 'pot-090-m', 'pot-090-p'):
     shutil.copy(f'{root}/proc/{c}/comparacion.png', f'{out}/figuras/mapas-{nombre(c)}.png')
+
+
+# ---------------- diagrama de flujo de energía entre regiones (por período) y disipación por fase
+from matplotlib.patches import FancyArrowPatch, FancyBboxPatch
+nom_reg = ['cuña', 'costados', 'lecho bajo', 'lecho alto', 'chorro', 'aguas abajo']
+pos = {'lecho alto': (5.0, 8.6), 'lecho bajo': (5.0, 6.0), 'costados': (1.3, 7.2), 'cuña': (5.0, 3.5), 'chorro': (5.0, 1.4), 'aguas abajo': (5.0, -0.5), 'paredes': (1.3, 4.1)}
+def caja(ax, nombre_, txt, col):
+    x, y = pos[nombre_]
+    ax.add_patch(FancyBboxPatch((x - 1.15, y - 0.6), 2.3, 1.2, boxstyle='round,pad=0.05', fc=col, ec='0.3', lw=1))
+    ax.text(x, y + 0.22, nombre_, ha='center', va='center', fontsize=8, weight='bold'); ax.text(x, y - 0.22, txt, ha='center', va='center', fontsize=7.5)
+def flecha(ax, a, b, val, escala=0.55, color='tab:blue', dy_lab=0.0):
+    if abs(val) < 0.05: return
+    if val < 0: a, b, val = b, a, -val
+    (x0, y0), (x1, y1) = pos[a], pos[b]
+    dx, dy = x1 - x0, y1 - y0; n = np.hypot(dx, dy); ux, uy = dx / n, dy / n
+    t = min(1.2 / abs(ux) if abs(ux) > 1e-9 else 1e9, 0.7 / abs(uy) if abs(uy) > 1e-9 else 1e9)
+    p0 = (x0 + ux * t, y0 + uy * t); p1 = (x1 - ux * t, y1 - uy * t)
+    ax.add_patch(FancyArrowPatch(p0, p1, arrowstyle='-|>', mutation_scale=9 + 2 * np.sqrt(val), lw=0.8 + escala * np.sqrt(val) * 1.6, color=color, alpha=0.85))
+    ax.text((p0[0] + p1[0]) / 2 + 0.35, (p0[1] + p1[1]) / 2 + dy_lab, f'{val:.1f}', fontsize=7.5, color=color, ha='left', va='center')
+fig, axs = plt.subplots(1, 2, figsize=(10, 6.2), layout='constrained')
+for ax, c, tit in zip(axs, ('pot-090-f', 'pot-090-m'), ('090-f (paredes fijas)', '090-m (paredes móviles)')):
+    T = np.loadtxt(f'{root}/proc/{c}/T_entre_regiones.csv', delimiter=',')
+    reg = {n: i for i, n in enumerate(['cuña', 'costados', 'lecho bajo', 'lecho alto', 'chorro', 'aguas abajo', 'fuera'])}
+    pr = [l.strip().split(',') for l in open(f'{root}/proc/{c}/pares_regiones.csv') if not l.startswith('#')][1:]
+    D = {r[0]: float(r[1]) for r in pr}; W = {r[0]: float(r[2]) for r in pr}
+    ax.set_xlim(-0.5, 10.5); ax.set_ylim(-1.5, 9.6); ax.axis('off'); ax.set_title(tit, fontsize=10)
+    for n in nom_reg: caja(ax, n, f'D = {D[n]:.1f}', '#f4e6d6')
+    for a_, b_ in (('lecho alto', 'lecho bajo'), ('lecho bajo', 'cuña'), ('cuña', 'chorro'), ('chorro', 'aguas abajo'), ('costados', 'lecho bajo'), ('costados', 'lecho alto'), ('cuña', 'costados')):
+        flecha(ax, a_, b_, T[reg[a_], reg[b_]])
+    Wtot = sum(v for k, v in W.items() if k in nom_reg)
+    if Wtot > 0.05:
+        caja(ax, 'paredes', f"W = {Wtot:.1f}", '#dbe9f6')
+        for n in ('costados', 'lecho bajo', 'cuña'):
+            flecha(ax, 'paredes', n, W[n], color='tab:green', dy_lab=0.3)
+fig.suptitle(r'Energía por período ($mgd$): $T$ entre regiones (azul), trabajo de las paredes (verde) y disipación $D$ en cada región', fontsize=9)
+fig.savefig(f'{out}/figuras/flujo-energia.pdf'); plt.close(fig)
+
+fig, axs = plt.subplots(1, 2, figsize=(10, 3.4), sharey=False, layout='constrained')
+cols = ['#c0504d', '#f79646', '#9bbb59', '#4bacc6', '#8064a2', '#7f7f7f']
+for ax, c in zip(axs, ('pot-090-f', 'pot-090-m')):
+    f_red = 0.45175395; T_ = 1 / f_red
+    G = np.loadtxt(f'{root}/casos/{c}/frames_walker/potencia_pares_{c}.dat.gz', comments='#')
+    Db = np.zeros((6, 40))
+    for r in G:
+        ib, a, b, d = int(r[0]), int(r[2]), int(r[3]), r[5]
+        if a == 0: Db[b - 1, ib] += d if b <= 6 else 0
+        else:
+            if a <= 6: Db[a - 1, ib] += d / 2
+            if b <= 6: Db[b - 1, ib] += d / 2
+    ax.stackplot((np.arange(40) + 0.5) / 20, Db * T_ / 20, labels=nom_reg, colors=cols, lw=0)
+    ax.set_title(nombre(c)); ax.set_xlabel(r'fase ($ft$ módulo 2)'); ax.set_ylabel(r'$D$ disipada en el bin ($mgd$)')
+axs[0].legend(fontsize=7, frameon=False, ncol=2)
+fig.savefig(f'{out}/figuras/disipacion-fase.pdf'); plt.close(fig)
+
 print('listo:', out)

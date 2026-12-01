@@ -10,8 +10,9 @@ import matplotlib; matplotlib.use('Agg'); import matplotlib.pyplot as plt
 
 caso = sys.argv[1]
 roi = tuple(float(v) for v in (sys.argv[2].split(',') if len(sys.argv) > 2 else (-14, 14, -10, 20)))
+umbral = float(sys.argv[3]) if len(sys.argv) > 3 else 1.0   # cm/s; la guía usa 1
 root = '/data/manuel/granular/anal-unav'
-out = f'{root}/proc/{caso}'; os.makedirs(out, exist_ok=True)
+out = f'{root}/proc/{caso}' + ('' if umbral == 1.0 else f'_umbral{umbral:g}'); os.makedirs(out, exist_ok=True)
 d_cm, g_cm = 0.5, 980.0
 Tm = (d_cm / g_cm) ** 0.5
 Fesc = g_cm; Pesc = g_cm * d_cm / Tm          # por unidad de masa: cm/s2 y cm2/s3
@@ -34,7 +35,7 @@ base = {'t': B[:, 2] * Tm, 'xB': B[:, 5] * d_cm, 'vB': B[:, 6] * d_cm / Tm, 'aB'
 cam = Camara(fps=2000, sigma=0.0, pixel=0.0, roi=roi)
 tc, X, Y, idx = emular(sim, cam)
 tB, xB = emular_base(base, idx, sigma=0.0)
-inf = analizar(tc, X, Y, tB, xB, f0=f0, mu=mu_d, eje_base='y')
+inf = analizar(tc, X, Y, tB, xB, f0=f0, mu=mu_d, eje_base='y', umbral=umbral)
 bf = inf['base']
 # convención del PRL: la fase se define con el desplazamiento de la base a lo largo del flujo (-y) -> fase + 1/2
 inf['fase'] = (inf['fase'] + 0.5) % 1.0
