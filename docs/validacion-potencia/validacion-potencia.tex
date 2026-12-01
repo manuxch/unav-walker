@@ -422,16 +422,19 @@ las salidas originales (posición, velocidad, fuerzas, base y número de contact
 \subsection{Paquete para compartir}
 
 Para los tres casos del informe (\code{pot-090-f}, \code{pot-090-m} y \code{pot-090-p}) hay un paquete
-en \code{anal-unav/paquete-tablas/}, con un archivo por caso para no tener un único archivo enorme:
+en \code{anal-unav/paquete-tablas/}, con un archivo por caso para no tener un único archivo enorme.
+Cada caso va en dos versiones, en unidades reducidas y en unidades experimentales (ver abajo); basta con
+bajar una:
 
 \begin{center}\small
 \begin{tabular}{@{}lp{0.62\textwidth}@{}}
   \toprule
   Archivo & Contenido \\
   \midrule
-  \code{pot-090-f.tar} & caso con paredes fijas (0.8~GB, sin compresión adicional) \\
-  \code{pot-090-m.tar} & caso con paredes móviles (0.8~GB) \\
-  \code{pot-090-p.tar} & caso con parámetros de producción (0.9~GB) \\
+  \code{pot-090-f.tar} & caso con paredes fijas, unidades reducidas (0.8~GB, sin compresión adicional) \\
+  \code{pot-090-m.tar} & caso con paredes móviles, unidades reducidas (0.8~GB) \\
+  \code{pot-090-p.tar} & caso con parámetros de producción, unidades reducidas (0.9~GB) \\
+  \code{pot-090-f-exp.tar}, \code{-m-}, \code{-p-} & los mismos tres casos en unidades experimentales (0.8--0.9~GB cada uno) \\
   \code{corridas.csv} & parámetros y procedencia de los tres casos \\
   \code{io\_sim\_gz.py} & lector de las tablas \code{.gz} sobre \code{io\_sim.py} del coautor \\
   \code{LEEME.md} & columnas, unidades, convenciones y esta extracción \\
@@ -440,7 +443,8 @@ en \code{anal-unav/paquete-tablas/}, con un archivo por caso para no tener un ú
 \end{tabular}
 \end{center}
 
-Cada \code{.tar} contiene un directorio con el nombre del caso y las cinco tablas de la guía:
+Cada \code{.tar} contiene un directorio con el nombre del caso (\code{<caso>-exp} en la versión
+experimental, para que no se pisen) y las cinco tablas de la guía, con los mismos nombres de archivo:
 
 \begin{verbatim}
 pot-090-f/
@@ -457,7 +461,8 @@ y una línea \code{\# columnas: ...} con los nombres. Las tres más grandes est�
 
 \begin{verbatim}
 sha256sum -c SHA256SUMS                  # verificar
-tar -xf pot-090-f.tar                    # crea pot-090-f/ (uno por caso)
+tar -xf pot-090-f.tar                    # crea pot-090-f/ (reducidas)
+tar -xf pot-090-f-exp.tar                # crea pot-090-f-exp/ (exper.)
 zcat pot-090-f/granos_pot-090-f.dat.gz | head -40   # ver cabecera y filas
 gunzip -k pot-090-f/granos_pot-090-f.dat.gz         # descomprimir (varios GB)
 \end{verbatim}
@@ -473,6 +478,37 @@ pd.read_csv(ruta, sep=r'\s+', comment='#', header=None, names=columnas)
 
 Los datos crudos completos (2.5--3.3~GB por caso) no van en este paquete.
 
+\paragraph{Unidades experimentales.} Las versiones \code{-exp} tienen las mismas filas y columnas, convertidas
+a CGS como en el análisis de vídeo ($d = 0.5$~cm, $g = 980$~cm/s$^2$, tiempo reducido
+$\sqrt{d/g} = 22.59$~ms). Las fuerzas, aceleraciones, torques y potencias son \emph{por unidad de masa};
+para magnitudes absolutas se multiplica por la masa del grano ($0.21$~g, que da dyn y erg/s). Es la
+convención de \code{analisis\_sintetico} ($\vect{c} = \vect{a} - \vect{a}_B$ en cm/s$^2$, $P = \vect{c}\cdot\vect{v}$
+en cm$^2$/s$^3$).
+
+\begin{center}\small
+\begin{tabular}{@{}lll@{}}
+  \toprule
+  Columnas & Unidad & Factor desde las reducidas \\
+  \midrule
+  \code{t}, \code{dt} & s & $\times\,0.02259$ \\
+  \code{x y xB px py xc yc}, \code{radio\_*} & cm & $\times\,0.5$ \\
+  \code{vx vy vB sum\_vx sum\_vy} & cm/s & $\times\,22.136$ \\
+  \code{w} & 1/s & $\times\,44.272$ \\
+  \code{Fb* Cg* Cw* aB Fn Ft sum\_Cx sum\_Cy} & cm/s$^2$ & $\times\,980$ \\
+  \code{tau\_piv tau\_c} & cm$^2$/s$^2$ & $\times\,490$ \\
+  \code{P\_* T\_in D\_* sum\_Cv sum\_Fbv} & cm$^2$/s$^3$ & $\times\,21693$ \\
+  \code{sum\_D sum\_T sum\_Wpar} & cm$^2$/s$^3$ & $\times\,21693$ \\
+  \code{f} (cabecera) & Hz & $\div\,0.02259$ \\
+  \bottomrule
+\end{tabular}
+\end{center}
+
+Índices, número de cuadro, períodos, identificadores, normales, conteos y la fase (rad) no cambian. La
+cabecera de cada archivo repite las escalas y la unidad de cada columna. \code{convertir\_unidades.py}
+hace la conversión leyendo las tablas por bloques, y \code{test\_unidades.py} comprueba que dividir por
+los factores reproduce las tablas reducidas: error relativo $\le 5\times 10^{-9}$ (el redondeo a nueve cifras)
+en los tres casos, con el mismo número de filas.
+
 % ---------------------------------------------------------------------------
 \section{Cómo reproducirlo}
 
@@ -486,6 +522,8 @@ Los datos crudos completos (2.5--3.3~GB por caso) no van en este paquete.
   Potencia por región (pares) & \code{pares\_resumen.py <caso>} \\
   Tablas de la guía & \code{convertir\_tablas.py <dir\_casos> <caso> <salida>} \\
   Prueba de las tablas & \code{test\_tablas.py <caso>} \\
+  Tablas en unidades experimentales & \code{convertir\_unidades.py <dir\_tablas> <caso> <salida>} \\
+  Prueba de las tablas experimentales & \code{test\_unidades.py <dir\_tablas> <dir\_exp> <caso>} \\
   Potencia por clase de $|v - v_B|$ & \code{clases\_deslizamiento.py <caso>\ldots} \\
   Umbral de deslizamiento (cm/s) & \code{validar.py <caso> <roi> <umbral>} \\
   Manifiesto & \code{manifiesto.py <dir\_anal>} \\

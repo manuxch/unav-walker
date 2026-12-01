@@ -14,13 +14,15 @@
 4. [hecho] Prueba de ida y vuelta OK en los 9 casos (proc/test_tablas_6casos.log + los 3 anteriores).
 5. [hecho] Manifiesto `tablas/corridas.csv` y `tablas/README.md` (copia en docs/validacion-potencia/README-tablas.md).
 6. [hecho] Película de muestra `/data/manuel/granular/anal-unav/proc/pelicula/pot-090-f.mp4` (2 períodos, exacta vs inferida; avance rápido fuera de los pulsos; script scripts/pelicula.py).
-7. [hecho] Paquete para el coautor con los tres casos del informe (`pot-090-f/m/p`): `/data/manuel/granular/anal-unav/paquete-tablas/` con un `.tar` por caso (0.8-0.9 GB), `corridas.csv`, `io_sim_gz.py` (ruta por `ANALISIS_SINTETICO`), `LEEME.md` y `SHA256SUMS`. Descrito en la subsección 6.1 del informe (estructura y extracción). Aún no enviado.
+7. [hecho] Paquete para el coautor con los tres casos del informe (`pot-090-f/m/p`): `/data/manuel/granular/anal-unav/paquete-tablas/` con un `.tar` por caso (0.8-0.9 GB), `corridas.csv`, `io_sim_gz.py` (ruta por `ANALISIS_SINTETICO`), `LEEME.md` y `SHA256SUMS`. Descrito en la subsección 6.1 del informe (estructura y extracción). Incluye también las tablas en unidades experimentales (`<caso>-exp.tar`, ver punto 10). Aún no enviado.
 8. [hecho] Esquema de las ocho regiones (figura 1 del informe, `figuras/regiones.pdf`, bloque en figuras.py; geometría de `region_of`, con el ROI de vídeo).
 9. [hecho] Umbral de deslizamiento: se mantiene 1 cm/s, el de los experimentales; sin chequeo con ruido. Los resultados con 0.3 y 0.1 cm/s quedan como diagnóstico de cobertura.
+10. [hecho] Tablas en unidades experimentales (CGS, por unidad de masa) de los tres casos: `/data/manuel/granular/anal-unav/tablas-exp/<caso>/` (scripts/convertir_unidades.py), verificadas contra las reducidas con scripts/test_unidades.py (error relativo <= 5e-9, mismas filas); en el paquete como `<caso>-exp.tar`; LEEME.md e informe (subsección 6.1) actualizados.
+11. [hecho] Película de paredes móviles `/data/manuel/granular/anal-unav/proc/pelicula/pot-090-m.mp4` (mismo formato que la de 090-f).
 Todo commiteado y pushed (main = origin/main); el pdf se ignora en git. El plan (fuera del repo) también se actualizó.
 
 ## Pendiente, con valor por defecto "no" (solo si se pide)
-Película completa, rotación, 1000/500 fps, movilidad (`grano_aislado`), tablas en unidades experimentales, parametrizar rutas de los scripts, revisión del coautor.
+Película completa, rotación, 1000/500 fps, movilidad (`grano_aislado`), tablas en unidades experimentales de los otros 6 casos, parametrizar rutas de los scripts, revisión del coautor.
 
 ## Rutas
 - Salidas crudas: `/data/manuel/granular/anal-unav/resultados/*.tar`; extraídas en `casos/<caso>/`.
