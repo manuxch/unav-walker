@@ -1,0 +1,320 @@
+% Validación de la potencia de contacto inferida de vídeos con la potencia exacta de la simulación.
+% Compilar con: latexmk -pdf validacion-potencia.tex
+% Las figuras y tablas.tex se regeneran con: python3 figuras.py <dir_anal>
+\documentclass[11pt,a4paper]{article}
+
+\usepackage[T1]{fontenc}
+\usepackage[spanish,es-noshorthands,es-tabla]{babel}
+\usepackage{lmodern}
+\usepackage[margin=2.5cm]{geometry}
+\usepackage{amsmath,amssymb}
+\usepackage{booktabs}
+\usepackage{array}
+\usepackage{graphicx}
+\usepackage[most]{tcolorbox}
+\usepackage{fontawesome5}
+\usepackage[hidelinks]{hyperref}
+
+\emergencystretch=3em
+\newcommand{\vect}[1]{\mathbf{#1}}
+\newcommand{\code}[1]{\texttt{#1}}
+\newcommand{\ave}[1]{\langle #1 \rangle}
+\newcommand{\Ptr}{P_\text{tr}}
+\newcommand{\Pinf}{P_\text{inf}}
+
+\definecolor{claveColor}{RGB}{0,92,140}
+\definecolor{avisoColor}{RGB}{176,92,0}
+\newtcolorbox{clave}[1][Resultado clave]{enhanced,colback=claveColor!6,colframe=claveColor,
+  fonttitle=\bfseries,title={\faKey\ #1},left=6pt,right=6pt,top=4pt,bottom=4pt}
+\newtcolorbox{aviso}[1][Atención]{enhanced,colback=avisoColor!7,colframe=avisoColor,
+  fonttitle=\bfseries,title={\faExclamationTriangle\ #1},left=6pt,right=6pt,top=4pt,bottom=4pt}
+
+\input{tablas.tex}
+
+\title{Validación de la potencia de contacto inferida de vídeos:\\
+  experimento sintético con \code{unav-walkers}}
+\author{Manuel Carlevaro}
+\date{Simulador 3.5 (\code{a8a8e07}); tanda \code{pot-*} del cluster, diciembre de 2026}
+
+\begin{document}
+\maketitle
+
+\begin{abstract}
+  Los vídeos rápidos del silo vibrado permiten estimar la fuerza y la potencia
+  de contacto de cada grano a partir de sus trayectorias. Para saber cuánto
+  de esa potencia se recupera, el simulador calcula la potencia de los
+  contactos de forma exacta, paso a paso, y se aplica a las trayectorias
+  simuladas el mismo análisis que a los vídeos (sin ruido ni cuantización).
+  Se corrieron nueve casos: cuatro aberturas, con paredes fijas y móviles, y una
+  corrida con los parámetros de producción. La potencia de contacto es muy
+  intermitente: se concentra en un pulso de unos pocos milisegundos por
+  período, cuando el lecho se recomprime. El análisis de vídeo solo es
+  aplicable a los instantes en que el grano desliza sobre la base
+  ($|v - v_B| > 1$~cm/s), entre el 47 y el 59\% de las muestras. Con paredes fijas
+  recupera la forma temporal y espacial de la potencia (correlación celda a celda de
+  0.84 a 0.93 en la ventana del pulso), pero solo entre el 19 y el 31\% de
+  la potencia total exacta, porque las muestras sin deslizamiento
+  aportan más de la mitad de la potencia. Con paredes móviles recupera entre el 54 y el 62\%.
+\end{abstract}
+
+\tableofcontents
+
+% ---------------------------------------------------------------------------
+\section{Objetivo y diseño}
+
+El análisis de los vídeos infiere, para cada grano y cada cuadro, la fuerza
+de contacto por unidad de masa $\vect{c} = \vect{a} - \vect{a}_B$, con $\vect{a}$ la
+aceleración (derivada de la trayectoria) y $\vect{a}_B$ la fricción de Coulomb de la
+base, y la potencia $\Pinf = \vect{c}\cdot\vect{v}$. La
+pregunta es cuánto se parece $\Pinf$ a la potencia que realmente entregan los
+contactos. El simulador (Box2D) permite responderla porque guarda la potencia
+exacta, de la que se conoce además su descomposición por pares de contacto.
+
+\begin{center}\small\tabcasos\end{center}
+
+Los ocho primeros casos usan los parámetros del vídeo
+($\Gamma = 1.0092$, $\rho = 0.495$, $\varphi = 1.79$, $\mu = 0.28$,
+$f = 20$~Hz, cuadros a 2000~fps y silo de semiancho $R = 18.6\,d$, con $d = 0.5$~cm); el
+caso \code{090-p} usa los parámetros de producción
+($\Gamma = 1.7$, $\mu_s = 0.14$, $\mu_d = 0.13$). Las aberturas son $D = 2r$ con $r$ en
+diámetros de grano. Cada corrida arranca con $N_0$ granos, descarga sin reinyección
+(los granos se eliminan 35$\,d$ debajo del orificio) y registra 40 períodos desde el
+primer período con 2000 granos o menos en el silo. Las paredes móviles se
+mueven con la base. El resto de la configuración está en
+\code{scripts/start-potencia.sh} y \code{scripts/params-potencia.tpl}.
+
+% ---------------------------------------------------------------------------
+\section{Verificación de las corridas}
+
+\begin{center}\small\tabcontrol\end{center}
+
+Las nueve corridas terminaron con los 40 períodos registrados y empezaron a
+registrar entre $t = 1335$ y 1417 (1806 en \code{090-p}, de menor caudal), con 1998 a 2000
+granos. El caudal $Q$ en la ventana coincide con el de los 200 tiempos anteriores
+(diferencias de hasta el 10\,\%): el flujo está establecido. El \emph{cierre} es
+$\bigl|\sum(W_g + W_\text{cont} + \Delta K_\text{reiny})\bigr| / \sum|W_b|$ en
+la ventana (entre $10^{-4}$ y $2.4\times 10^{-3}$).
+
+Cada caso tiene 4000 cuadros de cada tipo (100 por período). La suma de la potencia
+traslacional y rotacional de los contactos sobre todos los granos reproduce el trabajo de los
+contactos por período del balance de energía (cociente 1.0000), y las
+disipaciones de las tablas de pares y de celdas coinciden con las del balance.
+
+\paragraph{Respuesta de período 2.} La disipación por período alterna entre
+períodos consecutivos (autocorrelación a lag 1 entre $-0.9$ y $+0.6$ según el caso). Una
+regresión lineal sobre los 40 períodos da una deriva de hasta $-20$\,\%, pero
+los promedios de bloques de 10 períodos no son monótonos, el número de granos en el silo
+baja solo 1--2\,\% (4--5\,\% con $r = 11.5$) y la altura del lecho menos de $2\,d$.
+No hay deriva por vaciado. Todos los promedios usan los 40 períodos, un
+número par.
+
+% ---------------------------------------------------------------------------
+\section{Lo que mide el simulador}
+
+Para un contacto entre A y B, con normal $\vect{n}$ de A a B y fuerza $\vect{f}_{BA}$
+sobre B, las potencias sobre cada grano se descomponen en una
+transferencia $T$ y una disipación $D \ge 0$:
+\begin{equation}
+  P_A = T - D/2, \qquad P_B = -T - D/2 .
+\end{equation}
+Por grano, el simulador guarda $\Ptr + P_\text{rot} = T_\text{in} - D + P_\text{par}$
+(con $T_\text{in}$ la potencia recibida de otros granos y $P_\text{par}$ la de las paredes),
+promediada sobre los pasos del cuadro. La referencia de este informe es la parte
+traslacional, $\Ptr = P_\text{tr,gg} + P_\text{tr,gw}$, porque es
+la que mide el análisis de vídeo.
+Se acumula en cada paso por celdas de lado $1\,d$ y 40 bines de
+fase (dos períodos), y entre ocho regiones definidas por posición: paredes
+(contactos grano-pared), cuña frente al orificio (altura $2r$), costados (a menos
+de 5$\,d$ de las paredes), lecho bajo ($y \le 15\,d$), lecho alto, chorro
+($-15\,d < y < 0$), aguas abajo y fuera.
+
+\begin{center}\small
+\begin{tabular}{@{}c@{}}
+  \textbf{\code{090-f} (paredes fijas)}\\[2pt] \tabparesfija\\[10pt]
+  \textbf{\code{090-m} (paredes móviles)}\\[2pt] \tabparesmovil
+\end{tabular}
+\end{center}
+\noindent {\small Energía por período en $mgd$ ($1\,mgd = 1.03\times 10^{-5}$~J con
+$d = 5$~mm), media de 40 períodos. $D$: disipación asignada a la región; cedida:
+$\sum T$ hacia otras regiones; $P = -(\text{cedida}) - D + W_\text{par}$.
+La suma por región de $\Ptr + P_\text{rot}$ de los archivos por grano coincide con $P$ en $\le 3\times 10^{-3}\,mgd$.}
+
+\begin{clave}[Dónde se disipa]
+  Con paredes fijas, la disipación se reparte entre los costados (42\,\%),
+  el lecho bajo (27\,\%), la cuña (18\,\%) y el lecho alto (14\,\%);
+  el lecho alto cede 5.8~$mgd$ por período a las demás regiones y el chorro es la única
+  que gana energía por contactos ($+0.6~mgd$). Con paredes móviles las paredes entregan
+  $75~mgd$ por período, casi el doble de la disipación total ($43~mgd$), la mitad en los
+  costados y la otra mitad en el lecho bajo: la potencia neta de contacto es positiva.
+\end{clave}
+
+% ---------------------------------------------------------------------------
+\section{Emulación de la cámara}
+
+Se usa el paquete \code{analisis\_sintetico} sin cambios. Las posiciones del
+simulador cada 5 pasos ($\Delta t = T/100$, 2000~fps) son las
+trayectorias de la ``cámara'', sin ruido ni cuantización, y se recortan al
+ROI: semiancho del silo ($|x| \le 9.3$~cm) y $-10 \le y \le 20$~cm, es decir
+$-20\,d \le y \le 40\,d$. La velocidad y la aceleración salen de un filtro de Savitzky--Golay
+(ventana 5.5~ms, orden 3) sobre cada tramo continuo de la traza. La base se
+ajusta con un desarrollo biarmónico de su posición. La fuerza se calcula
+solo si $|\vect{v} - \vect{v}_B| > 1$~cm/s, con $\mu = 0.28$ (o $0.13$ en \code{090-p}).
+
+\paragraph{Convención de fase.} La tabla de la base da $x_B$ sobre el eje $y$ del
+simulador, y la base se mueve hacia $-y$. Un ajuste de $x_B$ da $\varphi + \pi$.
+En la convención del PRL (desplazamiento a lo largo del flujo) la fase es la del
+ajuste más $1/2$, y entonces $\varphi = 1.79$ exacto. Con ella, la ventana estándar de
+compresión (0.55--0.75) cae sobre el pulso de potencia en los casos de paredes
+fijas.
+
+\paragraph{Referencia exacta.} Es $\Ptr$ promediada sobre el cuadro. La
+referencia del paquete, $\vect{C}\cdot\vect{v}$ con la velocidad del cuadro, no sirve: con
+colisiones duras la velocidad final no es la media del paso, y para \code{090-f} da, en las muestras válidas, una
+potencia media de $+17$ cm$^2$/s$^3$ cuando la exacta es $-72$.
+
+\paragraph{Verificaciones del montaje} (\code{090-f}). La fricción exacta de la base
+coincide con Coulomb($v_B$) con $r = 0.993$, y con el signo opuesto da $-0.80$: el signo
+de $v_B$ es correcto. La velocidad suavizada coincide con la exacta ($r = 0.997$,
+pendiente 1.000). La fuerza inferida contra la exacta
+da $r = 0.59$ y pendiente 0.27; contra la exacta suavizada con la misma ventana,
+$r = 0.95$ y pendiente 0.81. La diferencia es el suavizado: los choques son muy
+breves frente a la ventana, que abarca 11 cuadros.
+
+% ---------------------------------------------------------------------------
+\section{Resultados}
+
+\subsection{Potencia total y por región}
+
+\begin{center}\small\resizebox{\textwidth}{!}{\tabtotal}\end{center}
+{\small Energía por período en $mgd$, suma en el ROI. \emph{Exacta}: todos los
+granos; \emph{exacta (desl.)}: solo las muestras en las que la inferencia es
+válida; \emph{extrapolada}: potencia inferida media por grano deslizante por el número
+medio de granos de la región.}
+
+\begin{figure}[ht]
+  \centering
+  \includegraphics[width=0.9\textwidth]{figuras/totales.pdf}
+  \caption{Potencia total en el ROI, normalizada por la exacta.}
+\end{figure}
+
+\begin{clave}
+  La potencia de contacto que ve el análisis de vídeo es una fracción de la total.
+  Con paredes fijas, los instantes sin deslizamiento (la mitad de las muestras)
+  aportan entre el 53 y el 60\,\% de la potencia exacta
+  (cociente exacta / exacta desl. de 2.1 a 2.5), y la inferida recupera
+  el 20--31\,\% del total; la extrapolación por número de granos
+  sube a 40--67\,\%. Con paredes móviles el cociente es 1.3--1.4 y la inferida recupera
+  54--62\,\% (extrapolada: 0.98--1.14). En \code{090-p}, donde desliza el 74\,\%
+  de las muestras, la inferida iguala a la exacta de las muestras válidas (1.02).
+\end{clave}
+
+\begin{center}
+\begin{tabular}{@{}c@{}}
+  \textbf{\code{090-f}}\\[2pt] \small\resizebox{\textwidth}{!}{\tabregfija}\\[10pt]
+  \textbf{\code{090-m}}\\[2pt] \small\resizebox{\textwidth}{!}{\tabregmovil}
+\end{tabular}
+\end{center}
+{\small Energía por período en $mgd$; $N$: granos de la región en el ROI;
+desl.: fracción de muestras con deslizamiento.}
+
+Por región, la inferida de las muestras válidas es entre 0.56 y 0.87 de la
+exacta en \code{090-f} (la cuña es la peor, y aguas abajo 0.55 con muy poca potencia) y entre 0.76 y 0.94
+en \code{090-m} (sin contar aguas abajo, donde la exacta es casi nula). Los signos de
+cada región se conservan.
+
+\subsection{Dependencia con la fase}
+
+\begin{figure}[ht]
+  \centering
+  \includegraphics[width=\textwidth]{figuras/fase-casos.pdf}
+  \caption{Potencia en el ROI por bin de fase (dos períodos), en $mgd$ por período:
+  exacta, exacta de las muestras válidas e inferida.}
+  \label{fig:fase}
+\end{figure}
+
+La potencia se concentra, en cada período, en pocos bines de fase (figura~\ref{fig:fase}):
+negativa (disipación en la recompresión) con paredes fijas, y un pulso
+positivo, cuando las paredes empujan el lecho, con paredes móviles. La curva
+inferida sigue la de las muestras válidas, con correlaciones por bin de 0.82 a 0.94 (0.45 en
+\code{230-f}), pero con dos defectos: el pulso se ensancha, porque la ventana
+de 5.5~ms abarca dos o tres bines de fase (cada uno dura $T/20 = 2.5$~ms), y aparecen oscilaciones de
+signo opuesto antes y después del pulso (hasta $\pm 30\,mgd$ en \code{053-f}, \code{120-f}
+y \code{230-f}; $-100$ en los de paredes móviles).
+
+\subsection{Celda a celda}
+
+\begin{center}\small\tabceldas\end{center}
+{\small Regresión de la inferida contra la exacta, promediadas por celda de
+0.5~cm (celdas con al menos 30 muestras); \emph{evento}: tres bines centrados en el pulso.}
+
+\begin{figure}[ht]
+  \centering
+  \includegraphics[width=\textwidth]{figuras/mapas-090-f.png}\\[4pt]
+  \includegraphics[width=\textwidth]{figuras/mapas-090-m.png}
+  \caption{Potencia (cm$^2$/s$^3$ por unidad de masa) en la ventana del pulso y curva de fase;
+  arriba \code{090-f}, abajo \code{090-m}.}
+\end{figure}
+
+En la ventana del pulso, la correlación celda a celda es 0.82--0.93 con pendientes entre
+0.56 y 0.84 (paredes fijas) y 0.64--0.82 (móviles); sobre el ciclo completo, 0.74--0.94
+con pendientes 0.48--0.77. En \code{090-p}, con la dinámica de producción, la pendiente es
+1.02 sobre el ciclo y 1.32 en el pulso, con $r = 0.98$ y $0.99$. Los mapas coinciden
+en la estructura, pero el sesgo cambia de región en región.
+
+\begin{aviso}[Limitaciones de este resultado]
+  Una sola realización por caso, sin ruido ni cuantización: los errores reales de
+  los vídeos se sumarán a los de aquí. No se probó la sensibilidad a
+  $\mu$, al umbral de deslizamiento ni a la ventana de suavizado, y no se ajustó el pivoteo.
+  La base de la simulación usa fricción de Karnopp (estática) y la inferencia
+  supone Coulomb: la diferencia se manifiesta sobre todo en los instantes sin deslizamiento,
+  que son justamente los que se descartan. El ROI es el ancho del silo en $x$ y $-10$ a
+  $20$~cm en $y$; la guía no aclara las unidades de su ejemplo.
+\end{aviso}
+
+% ---------------------------------------------------------------------------
+\section{Tablas para los experimentalistas}
+
+\code{convertir\_tablas.py} escribe, para cada caso, las cinco tablas de la guía:
+
+\begin{center}\small
+\begin{tabular}{@{}lp{0.62\textwidth}@{}}
+  \toprule
+  Archivo & Contenido \\
+  \midrule
+  \code{granos\_<caso>.dat.gz} & 4000 cuadros, granos del ROI ($|x| \le R$, $-20 \le y \le 40\,d$): posición, velocidad, fuerzas, contactos y, al final, la potencia exacta por grano \\
+  \code{base\_<caso>.dat} & $x_B$, $v_B$, $a_B$ por cuadro \\
+  \code{contactos\_<caso>.dat.gz} & contactos del ROI en los 20 primeros períodos; \code{idB} $< 0$ para paredes \\
+  \code{celdas\_<caso>.dat.gz} & acumuladores exactos por celda y bin de fase (40 bines) \\
+  \code{flujo\_<caso>.dat} & $T$, $D$ y $W_\text{par}$ entre las 8 regiones por bin de fase \\
+  \bottomrule
+\end{tabular}
+\end{center}
+
+Cada caso ocupa unos 0.8~GB (la tabla de granos, 7 millones de filas, es la mayor). Los
+datos crudos completos de cada caso, con todos los archivos del simulador, siguen
+en los \code{.tar} del cluster (2.5--3.3~GB). Las diferencias con la guía:
+las celdas guardan la suma sobre los granos del promedio temporal en el bin (no la suma
+sobre muestras), y el flujo usa las ocho regiones del simulador. Como \code{io\_sim.py}
+no abre archivos \code{.gz}, \code{io\_sim\_gz.py} lo envuelve sin tocar el paquete.
+El test \code{test\_tablas.py} lee las tablas con ese paquete y comprueba que reproducen
+las salidas originales (posición, velocidad, fuerzas, base y número de contactos).
+
+% ---------------------------------------------------------------------------
+\section{Cómo reproducirlo}
+
+\begin{center}\small
+\begin{tabular}{@{}ll@{}}
+  \toprule
+  Paso & Comando \\
+  \midrule
+  Cargar un caso & \code{carga.py <dir\_casos> <caso> <salida.npz>} \\
+  Inferencia y comparación & \code{validar.py <caso> -9.3,9.3,-10,20} \\
+  Potencia por región (pares) & \code{pares\_resumen.py <caso>} \\
+  Tablas de la guía & \code{convertir\_tablas.py <dir\_casos> <caso> <salida>} \\
+  Prueba de las tablas & \code{test\_tablas.py <caso>} \\
+  Figuras de este informe & \code{figuras.py <dir\_anal>} \\
+  \bottomrule
+\end{tabular}
+\end{center}
+
+\end{document}
