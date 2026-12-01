@@ -223,6 +223,45 @@ breves frente a la ventana, que abarca 11 cuadros.
 % ---------------------------------------------------------------------------
 \section{Resultados}
 
+\subsection{Las cuatro potencias que se comparan}
+
+Todas son la energía de contacto traslacional por período, en unidades de $mgd$, sumada sobre los
+granos del ROI. Una \emph{muestra} es un grano en un cuadro. Lo que distingue a las cuatro es de dónde
+sale el valor y sobre qué muestras se suma:
+
+\begin{description}
+\item[Exacta.] La que entregan realmente los contactos del simulador: $\Ptr = P_\text{tr,gg} + P_\text{tr,gw}$,
+  promediada sobre los pasos de cada cuadro y sumada sobre \emph{todas} las muestras del ROI.
+  Es la referencia de todas las comparaciones.
+\item[Exacta (desl.).] La misma $\Ptr$ exacta, pero sumada solo sobre las muestras en que la inferencia
+  es válida, es decir las que cumplen $|\vect{v} - \vect{v}_B| > 1$~cm/s (deslizando). No es una
+  estimación: es la parte de la exacta que el método puede ver.
+\item[Inferida (desl.).] La que da el análisis de vídeo: $P_\text{inf} = \vect{c}\cdot\vect{v}$, con
+  $\vect{c} = \vect{a} - \vect{a}_B$ y la aceleración del filtro de Savitzky--Golay. Solo existe en las
+  muestras deslizantes, de modo que se suma solo sobre ellas.
+\item[Inferida extrapolada.] Corrección de cobertura: la potencia inferida media por muestra deslizante
+  multiplicada por el número medio de granos $N$ de la región. Equivale a suponer que los granos que no
+  deslizan entregan, en promedio, lo mismo que los que deslizan; por eso se compara con la exacta total.
+  Es un supuesto, no una medición de la parte no vista.
+\end{description}
+
+\begin{center}\small
+\begin{tabular}{@{}llll@{}}
+  \toprule
+  Magnitud & Origen & Muestras & Se compara con \\
+  \midrule
+  Exacta & simulador & todas & --- \\
+  Exacta (desl.) & simulador & solo deslizantes & inferida (desl.) \\
+  Inferida (desl.) & vídeo & solo deslizantes & exacta (desl.) \\
+  Inferida extrapolada & vídeo, escalada a $N$ & deslizantes & exacta \\
+  \bottomrule
+\end{tabular}
+\end{center}
+
+Los cocientes de las secciones siguientes salen de estas comparaciones: la \emph{cobertura} es
+exacta (desl.)\,/\,exacta, la \emph{fidelidad} es inferida (desl.)\,/\,exacta (desl.), y su producto es
+inferida\,/\,exacta (sección~\ref{sec:cobfid}).
+
 \subsection{Potencia total y por región}
 
 \begin{center}\small\resizebox{\textwidth}{!}{\tabtotal}\end{center}
