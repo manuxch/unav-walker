@@ -147,6 +147,53 @@ for c in ('pot-090-f', 'pot-090-m', 'pot-090-p'):
     shutil.copy(f'{root}/proc/{c}/comparacion.png', f'{out}/figuras/mapas-{nombre(c)}.png')
 
 
+# ---------------- esquema de las ocho regiones (geometría de region_of en power_output.cpp, caso D = 9 d)
+from matplotlib.patches import Polygon, Rectangle
+Rs, rr, Hc, wc, yl, Lc, yf = 18.6, 4.5, 9.0, 5.0, 15.0, 15.0, -25.0   # R, r, h_cuña = 2r, costados, lecho, chorro, fuera
+ytop, ybot = 46.0, -31.0
+colr = {'cuña': '#c0504d', 'costados': '#f79646', 'lecho bajo': '#9bbb59', 'lecho alto': '#4bacc6', 'chorro': '#8064a2', 'aguas abajo': '#7f7f7f'}
+fig, ax = plt.subplots(figsize=(6.2, 7.4), layout='constrained')
+rect = lambda x0, x1, y0, y1, c, **kw: ax.add_patch(Rectangle((x0, y0), x1 - x0, y1 - y0, fc=c, ec='none', alpha=0.55, **kw))
+rect(-Rs + wc, Rs - wc, yl, ytop, colr['lecho alto'])
+rect(-Rs + wc, Rs - wc, 0, yl, colr['lecho bajo'])
+for sg in (-1, 1): rect(min(sg * Rs, sg * (Rs - wc)), max(sg * Rs, sg * (Rs - wc)), 0, ytop, colr['costados'])
+ax.add_patch(Polygon([(-rr, 0), (rr, 0), (rr + Hc, Hc), (-rr - Hc, Hc)], fc=colr['cuña'], ec='none', alpha=0.8))
+rect(-Rs, Rs, -Lc, 0, colr['chorro'])
+rect(-Rs, Rs, yf, -Lc, colr['aguas abajo'])
+rect(-Rs, Rs, ybot, yf, '0.9', hatch='//')
+# cotas de las franjas y paredes del silo (negro)
+for y_ in (0, yl, -Lc, yf): ax.plot([-Rs - 1, Rs + 1], [y_, y_], color='0.35', lw=0.5, ls=':')
+for sg in (-1, 1):
+    ax.plot([sg * Rs, sg * Rs], [0, ytop], 'k', lw=2.2)
+    ax.plot([sg * rr, sg * Rs], [0, 0], 'k', lw=2.2)
+ax.plot([-Rs, -Rs], [ytop - 1.5, ytop + 0.5], 'w', lw=3); ax.plot([Rs, Rs], [ytop - 1.5, ytop + 0.5], 'w', lw=3)
+ax.text(0, ytop - 1.0, '(el silo sigue hasta $H = 80\\,d$)', ha='center', fontsize=7.5, color='0.3')
+# ROI del análisis (|x| <= 9.3 cm = 18.6 d, -10 <= y <= 20 cm = -20 .. 40 d)
+ax.add_patch(Rectangle((-Rs, -20), 2 * Rs, 60, fc='none', ec='k', lw=1.1, ls='--'))
+ax.text(Rs + 1.2, 38.0, 'ROI del análisis\n(líneas discontinuas)', va='top', ha='left', fontsize=8)
+# nombres de las regiones
+et = [('lecho alto', 0, 30), ('lecho bajo', 0, 7.0), ('costados', 0, 0), ('cuña', 0, 3.0), ('chorro', 0, -7.5), ('aguas abajo', 0, -20), ('fuera', 0, -28)]
+ax.text(0, 30, 'lecho alto\n$y > 15\\,d$', ha='center', va='center', fontsize=9)
+ax.text(0, 11.5, 'lecho bajo\n$0 \\leq y \\leq 15\\,d$', ha='center', va='center', fontsize=9)
+ax.text(0, 3.6, 'cuña', ha='center', va='center', fontsize=9, color='w', weight='bold')
+ax.text(0, -7.5, 'chorro\n$-15\\,d < y < 0$', ha='center', va='center', fontsize=9)
+ax.text(0, -17.6, 'aguas abajo  ($-25\\,d \\leq y < -15\\,d$)', ha='center', va='center', fontsize=8.5)
+ax.text(0, -28, 'fuera ($y < -25\\,d$)', ha='center', va='center', fontsize=8.5)
+for sg in (-1, 1):
+    ax.text(sg * (Rs - wc / 2), 28, 'costados', rotation=90, ha='center', va='center', fontsize=9)
+ax.annotate('paredes\n(contactos\ngrano-pared)', xy=(Rs, 22), xytext=(Rs + 5.5, 24), fontsize=8.5, va='center', arrowprops=dict(arrowstyle='-', lw=0.6))
+# cotas
+ax.annotate('', xy=(-Rs, 36), xytext=(-Rs + wc, 36), arrowprops=dict(arrowstyle='<->', lw=0.7))
+ax.text(-Rs + wc / 2, 34.2, '$5\\,d$', ha='center', fontsize=8)
+ax.annotate('', xy=(-rr, -2.2), xytext=(rr, -2.2), arrowprops=dict(arrowstyle='<->', lw=0.7))
+ax.text(0, 12.6, '', fontsize=8)
+ax.text(rr + Hc + 0.8, Hc + 0.8, '$h_c = 2r$', fontsize=8, ha='left')
+ax.text(0, -3.9, '$D = 2r$', ha='center', fontsize=8)
+ax.set_xlim(-Rs - 3, Rs + 13); ax.set_ylim(ybot, ytop + 1.5); ax.set_aspect('equal')
+ax.set_xlabel('$x\\;(d)$'); ax.set_ylabel('$y\\;(d)$   (orificio en $y = 0$, flujo hacia $-y$)')
+ax.spines['left'].set_visible(True); ax.spines['bottom'].set_visible(True)
+fig.savefig(f'{out}/figuras/regiones.pdf'); plt.close(fig)
+
 # ---------------- diagrama de flujo de energía entre regiones (por período) y disipación por fase
 from matplotlib.patches import FancyArrowPatch, FancyBboxPatch
 nom_reg = ['cuña', 'costados', 'lecho bajo', 'lecho alto', 'chorro', 'aguas abajo']

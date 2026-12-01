@@ -129,6 +129,21 @@ fase (dos períodos), y entre ocho regiones definidas por posición: paredes
 (contactos grano-pared), cuña frente al orificio (altura $2r$), costados (a menos
 de 5$\,d$ de las paredes), lecho bajo ($y \le 15\,d$), lecho alto, chorro
 ($-15\,d < y < 0$), aguas abajo y fuera.
+La figura~\ref{fig:regiones} muestra la geometría. Cada grano pertenece a la región que ocupa
+su centro al comienzo del paso, evaluada en este orden: fuera ($y < -25\,d$), aguas abajo
+($-25 \le y < -15\,d$), chorro, cuña ($0 \le y \le 2r$ y $|x| \le r + y$), costados, lecho bajo y lecho alto.
+La cuña y los costados no se superponen, y las paredes no son una región de granos: reúnen los
+contactos grano-pared.
+
+\begin{figure}[!t]
+  \centering
+  \includegraphics[height=0.5\textheight]{figuras/regiones.pdf}
+  \caption{Las ocho regiones del análisis por pares, para $D = 9\,d$ ($r = 4.5\,d$, $R = 18.6\,d$).
+    Para otras aberturas solo cambian la cuña (altura $2r$) y su ancho. Las líneas gruesas son las
+    paredes del silo; la discontinua, el ROI del análisis de vídeo ($|x| \le R$, $-20 \le y \le 40\,d$),
+    que deja casi toda la región <<fuera>> sin analizar.}
+  \label{fig:regiones}
+\end{figure}
 
 \begin{center}\small
 \begin{tabular}{@{}c@{}}
@@ -364,6 +379,60 @@ sobre muestras), y el flujo usa las ocho regiones del simulador. Como \code{io\_
 no abre archivos \code{.gz}, \code{io\_sim\_gz.py} lo envuelve sin tocar el paquete.
 El test \code{test\_tablas.py} lee las tablas con ese paquete y comprueba que reproducen
 las salidas originales (posición, velocidad, fuerzas, base y número de contactos).
+
+\subsection{Paquete para compartir}
+
+Para los tres casos del informe (\code{pot-090-f}, \code{pot-090-m} y \code{pot-090-p}) hay un paquete
+en \code{anal-unav/paquete-tablas/}, con un archivo por caso para no tener un único archivo enorme:
+
+\begin{center}\small
+\begin{tabular}{@{}lp{0.62\textwidth}@{}}
+  \toprule
+  Archivo & Contenido \\
+  \midrule
+  \code{pot-090-f.tar} & caso con paredes fijas (0.8~GB, sin compresión adicional) \\
+  \code{pot-090-m.tar} & caso con paredes móviles (0.8~GB) \\
+  \code{pot-090-p.tar} & caso con parámetros de producción (0.9~GB) \\
+  \code{corridas.csv} & parámetros y procedencia de los tres casos \\
+  \code{io\_sim\_gz.py} & lector de las tablas \code{.gz} sobre \code{io\_sim.py} del coautor \\
+  \code{LEEME.md} & columnas, unidades, convenciones y esta extracción \\
+  \code{SHA256SUMS} & sumas de verificación de todo lo anterior \\
+  \bottomrule
+\end{tabular}
+\end{center}
+
+Cada \code{.tar} contiene un directorio con el nombre del caso y las cinco tablas de la guía:
+
+\begin{verbatim}
+pot-090-f/
+  granos_pot-090-f.dat.gz       (~670 MB, 7 millones de filas)
+  contactos_pot-090-f.dat.gz    (~145 MB, 20 periodos)
+  celdas_pot-090-f.dat.gz       (~6 MB)
+  base_pot-090-f.dat            (~0.3 MB)
+  flujo_pot-090-f.dat           (~25 kB)
+\end{verbatim}
+
+Las tablas son texto plano separado por espacios, con una cabecera de líneas \code{\# clave = valor}
+y una línea \code{\# columnas: ...} con los nombres. Las tres más grandes están comprimidas con
+\code{gzip}; los \code{.tar} no se comprimen de nuevo. Para extraer:
+
+\begin{verbatim}
+sha256sum -c SHA256SUMS                  # verificar
+tar -xf pot-090-f.tar                    # crea pot-090-f/ (uno por caso)
+zcat pot-090-f/granos_pot-090-f.dat.gz | head -40   # ver cabecera y filas
+gunzip -k pot-090-f/granos_pot-090-f.dat.gz         # descomprimir (varios GB)
+\end{verbatim}
+
+No hace falta descomprimir para leerlas: \code{io\_sim\_gz.py} abre los \code{.gz} directamente
+(\code{from io\_sim\_gz import leer\_granos, leer\_base, leer\_contactos, leer\_celdas, leer\_flujo}),
+con el paquete \code{analisis\_sintetico} en el \code{PYTHONPATH} o en la variable de entorno
+\code{ANALISIS\_SINTETICO}. Con \code{pandas}, los nombres de columnas se toman de la cabecera:
+
+\begin{verbatim}
+pd.read_csv(ruta, sep=r'\s+', comment='#', header=None, names=columnas)
+\end{verbatim}
+
+Los datos crudos completos (2.5--3.3~GB por caso) no van en este paquete.
 
 % ---------------------------------------------------------------------------
 \section{Cómo reproducirlo}
