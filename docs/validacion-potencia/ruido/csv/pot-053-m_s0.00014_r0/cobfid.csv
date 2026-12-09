@@ -1,0 +1,5 @@
+# energía de contacto traslacional por período (m g d), total en el ROI; cobertura = exacta_validas/exacta; fidelidad = inferida_validas/exacta_validas
+umbral,frac_validas,exacta,exacta_validas,inferida_validas,cobertura,fidelidad,inferida_sobre_exacta
+1,0.5916,33.1091,24.3455,20.6003,0.7353,0.8462,0.6222
+0.5,0.7465,33.1091,30.1554,30.0271,0.9108,0.9957,0.9069
+0.3,0.8102,33.1091,32.0141,33.6333,0.9669,1.0506,1.0158

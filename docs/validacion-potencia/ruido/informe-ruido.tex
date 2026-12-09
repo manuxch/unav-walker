@@ -1,0 +1,69 @@
+% Compilar con: latexmk -pdf informe-ruido.tex   (tablas: python3 ../scripts/tablas_ruido.py)
+\documentclass[11pt,a4paper]{article}
+\usepackage[T1]{fontenc}
+\usepackage[spanish,es-noshorthands,es-tabla]{babel}
+\usepackage{lmodern}
+\usepackage[margin=2.5cm]{geometry}
+\usepackage{amsmath,amssymb}
+\usepackage{booktabs}
+\usepackage{graphicx}
+\usepackage[most]{tcolorbox}
+\usepackage{fontawesome5}
+\usepackage[hidelinks]{hyperref}
+\emergencystretch=3em
+\newcommand{\code}[1]{\texttt{#1}}
+\newcommand{\ave}[1]{\langle #1 \rangle}
+\definecolor{claveColor}{RGB}{0,92,140}
+\newtcolorbox{clave}[1][Resultado clave]{enhanced,colback=claveColor!6,colframe=claveColor,
+  fonttitle=\bfseries,title={\faKey\ #1},left=6pt,right=6pt,top=4pt,bottom=4pt}
+\input{tablas-ruido.tex}
+
+\title{Validación de la potencia de contacto con ruido de posición:\\ casos \code{053-f} y \code{053-m}}
+\author{Manuel Carlevaro}
+\date{Diciembre de 2026}
+\begin{document}
+\maketitle
+
+\begin{abstract}
+Por pedido de los coautores se repite el análisis tipo cámara de los casos \code{053-f} (paredes fijas) y \code{053-m} (móviles), que corresponden al vídeo de 2~kHz con $D\approx5.3\,d$, agregando a las posiciones ruido gaussiano de $\sigma=1.4\times10^{-4}$~cm. Se calculan la fuerza de contacto media a lo largo del flujo por región, su perfil sobre el eje del silo y la cobertura y la fidelidad de la potencia total, con umbrales de deslizamiento de 1, 0.5 y 0.3~cm/s. A este nivel de ruido las cifras no cambian respecto del análisis sin ruido (variaciones $\le0.01$, también entre tres semillas): el límite de la inferencia es el umbral. La fuerza inferida sobre las muestras válidas coincide con la exacta sobre esas mismas muestras; cambia de signo en $y\approx1.1$~cm y sigue $F=(\ave{v}-v_D)/\tau$ con $r\approx0.98$.
+\end{abstract}
+
+\section{Método}
+Se reutiliza el análisis del informe principal sin cambios: submuestreo a 2~kHz, derivadas por Savitzky--Golay de 5.5~ms y orden 3, fuerza de contacto $\mathbf{c}=\mathbf{a}+\mu g\,(\mathbf{v}-\mathbf{v}_B)/|\mathbf{v}-\mathbf{v}_B|$ con $\mu=0.28$, ROI $|x|\le9.3$~cm, $-10\le y\le20$~cm, 40 períodos. La única modificación es el ruido: se suma a cada coordenada de cada grano, y a la posición de la base, un valor gaussiano de $\sigma=1.4\times10^{-4}$~cm antes del suavizado y del ajuste de la base. No hay cuantización de píxel ni pérdidas de detección. Los umbrales de deslizamiento son $|\mathbf{v}-\mathbf{v}_B|>1,\ 0.5,\ 0.3$~cm/s. Se usa una semilla (0); las semillas 1 y 2 reproducen cobertura, fidelidad y cociente con diferencias $\le0.01$.
+
+Convenciones. El flujo va hacia $-y$; $F=-C_y$ y $v=-v_y$ son positivas a favor del flujo, por unidad de masa (cm/s$^2$ y cm/s). $F$ es la fuerza de contacto total (grano-grano y grano-pared). Las medias son sobre muestras (grano, cuadro) de los 40 períodos y cada muestra se asigna a una región por su posición exacta (las ocho regiones del informe principal). Se distingue la exacta sobre todas las muestras (ex.), la exacta sobre las muestras válidas (ex.$_v$) y la inferida, siempre sobre las válidas (inf.). En estas simulaciones $g$ solo fija la carga normal sobre la base: los granos se mueven en un plano horizontal, sin caída libre, y por eso $\ave{v}$ bajo el orificio es $\approx1$~cm/s.
+
+\section{Fuerza media por región}
+Las tablas~\ref{tab:ff} y~\ref{tab:fm} dan la fuerza media por región.
+\begin{table}[ht]\centering\small\caption{\code{053-f}: fuerza media a lo largo del flujo (cm/s$^2$) por región; $N$ = granos medios en la región.}\label{tab:ff}
+\resizebox{\textwidth}{!}{\tabfuerzaf}\end{table}
+\begin{table}[ht]\centering\small\caption{\code{053-m}: igual que la tabla~\ref{tab:ff}.}\label{tab:fm}
+\resizebox{\textwidth}{!}{\tabfuerzam}\end{table}
+
+\begin{clave}
+\begin{itemize}
+\item Sobre las mismas muestras válidas, la inferida reproduce a la exacta: en el total de \code{053-f} con 1~cm/s, $-71.1$ contra $-71.4$.
+\item Contra la exacta sobre todas las muestras hay un sesgo de selección: las muestras que deslizan tienen más fuerza ($-71$ contra $-61$ en \code{053-f}, $-141$ contra $-92$ en \code{053-m}, con 1~cm/s). La brecha se achica al bajar el umbral, porque se incluyen más muestras.
+\item Donde la fuerza es casi nula (chorro, aguas abajo) la inferida tiene un desvío negativo de $-5$ a $-14$~cm/s$^2$ con 1~cm/s.
+\end{itemize}
+\end{clave}
+
+\section{Perfil sobre el eje}
+\begin{figure}[ht]\centering\includegraphics[width=\textwidth]{eje-ruido.png}
+\caption{Fuerza a lo largo del flujo (arriba) y velocidad media (abajo) sobre el eje ($|x|<0.5$~cm, bins de 0.5~cm en $y$), exacta e inferida con ruido, para los tres umbrales.}\label{fig:eje}\end{figure}
+La figura~\ref{fig:eje} muestra el perfil. La fuerza es positiva (acelera) bajo $y\approx1$~cm y negativa (frena) arriba, con el cambio de signo en $y_0\approx1.1$~cm en ambos casos; la inferida lo ubica entre 0.94 y 1.09~cm (\code{053-f}) y entre 1.05 y 1.07~cm (\code{053-m}). La velocidad media inferida coincide con la exacta (diferencia $\lesssim0.1$~cm/s).
+
+Se ajustó $F=(\ave{v}-v_D)/\tau$ sobre los 60 bins (tabla~\ref{tab:eje}); $\tau$ y $v_D$ son parámetros del ajuste, no de un modelo independiente. La correlación es $r=0.98$--$0.99$ con la exacta y $0.92$--$0.99$ con la inferida (la menor, con umbral 1~cm/s en \code{053-f}). Con la inferida $v_D$ resulta algo mayor y $\tau$ algo menor.
+\begin{table}[ht]\centering\small\caption{Cruce por cero de $F$ ($y_0$) y ajuste $F=(\ave{v}-v_D)/\tau$ sobre el eje. La serie exacta (todas) no depende del umbral.}\label{tab:eje}
+\tabeje\end{table}
+
+\section{Cobertura y fidelidad de la potencia total}
+\begin{table}[ht]\centering\small\caption{Potencia traslacional total en el ROI. Cobertura = exacta(válidas)/exacta; fidelidad = inferida(válidas)/exacta(válidas). La fila con $\sigma=0$ es el análisis anterior sin ruido.}\label{tab:cf}
+\tabcobfidruido\end{table}
+\begin{clave}
+El ruido de $1.4\times10^{-4}$~cm cambia cobertura, fidelidad y cociente en $\le0.01$. Lo que decide es el umbral: con 0.3~cm/s la inferida recupera el 102\,\% de la exacta con paredes móviles y el 79\,\% con paredes fijas (con 1~cm/s, 62\,\% y 23\,\%).
+\end{clave}
+
+\section{Limitaciones}
+Una realización de ruido por semilla (tres semillas dan lo mismo), sin cuantización, sin pérdidas de detección y con $\sigma$ fijo: no se estudia la sensibilidad a un ruido mayor. Los $\tau$ y $v_D$ de la tabla~\ref{tab:eje} son ajustes propios. Las salidas completas (perfiles por umbral y semilla) están en \code{ruido/csv/}; los scripts son \code{validar\_ruido.py}, \code{resumen\_ruido.py} y \code{tablas\_ruido.py}.
+\end{document}

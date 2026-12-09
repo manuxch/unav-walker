@@ -1,0 +1,18 @@
+{
+ "caso": "pot-053-f",
+ "sigma": 0.0,
+ "semilla": 0,
+ "mu": 0.28,
+ "cobfid": [
+  {
+   "umbral": 1.0,
+   "frac_validas": 0.4676512184940461,
+   "exacta": -19.375502423335945,
+   "exacta_validas": -9.093219132851189,
+   "inferida_validas": -4.439948524512256,
+   "cobertura": 0.4693152690533214,
+   "fidelidad": 0.4882702659690667,
+   "inferida_sobre_exacta": 0.2291526912440093
+  }
+ ]
+}

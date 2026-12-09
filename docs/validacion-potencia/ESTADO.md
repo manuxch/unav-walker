@@ -35,3 +35,7 @@ La inferencia recupera la forma de la potencia (r celda a celda 0.82–0.93 en e
 
 - [hecho] Paso 1: las muestras con |v−vB|<1 cm/s son ~51% de las muestras y llevan ~47% de P (paredes fijas): la potencia no se concentra en ellas, es proporcional. El déficit de la inferida viene de (cobertura) x (fidelidad); con umbral 0.1 cm/s (sin ruido) la inferida/exacta total es 1.12 (090-f), 1.17 (090-m), 1.01 (090-p); con 0.3 cm/s, 0.93, 1.08, 1.02. Resultados en proc/pot-*_umbral*/ y proc/clases_deslizamiento.json. La hipótesis de "la potencia se concentra en las muestras sin deslizamiento" queda REFUTADA.
 - [hecho] Paso 2: figuras `flujo-energia.pdf` y `disipacion-fase.pdf` (figuras.py). Cascada en 090-f: lecho alto → lecho bajo 5.7 → cuña 3.4 → chorro 0.7 (mgd/período); en 090-m las paredes entregan 75 (35.7 a costados, 37.5 a lecho bajo) y el lecho bajo cede 15 al lecho alto.
+
+## Reanálisis con ruido pedido por los coautores (2026-12-09)
+- [hecho] `pot-053-f` y `pot-053-m`, σ = 1.4e-4 cm en granos y base, umbrales 1, 0.5, 0.3 cm/s, semillas 0-2 (idénticas a ±0.01). Script `scripts/validar_ruido.py` (salidas en `proc/ruido/`), `resumen_ruido.py`, `informe_ruido.py`; resultados y figura en `ruido/` (`RESULTADOS-RUIDO.md`, `eje-ruido.png`, `eje_ajuste.csv`, `csv/`). Sin commitear.
+- Resultado: el ruido no cambia nada; manda el umbral (inferida/exacta 053-f: 0.23, 0.60, 0.79; 053-m: 0.62, 0.91, 1.02 para 1, 0.5, 0.3 cm/s). F cambia de signo en y ≈ 1.1 cm; F ≈ (⟨v⟩−v_D)/τ con r = 0.98 (ajuste propio: τ = 15.6 / 9.8 ms, v_D = 1.19 / 1.11 cm/s).
