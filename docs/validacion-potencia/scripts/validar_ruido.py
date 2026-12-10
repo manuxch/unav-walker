@@ -1,5 +1,5 @@
 """Reanálisis con ruido de posición (pedido del coautor, 2026-12-09).
-uso: validar_ruido.py caso [sigma_cm=1.4e-4] [semilla=0] [umbrales cm/s, separados por coma = 1,0.5,0.3]
+uso: validar_ruido.py caso [sigma_cm=1.4e-4] [semilla=0] [umbrales cm/s, separados por coma = 1,0.5,0.3] [roi xmin,xmax,ymin,ymax en cm]
 
 Mismo análisis que validar.py (2 kHz, SG 5.5 ms orden 3, Coulomb mu_d, ROI del silo), con ruido gaussiano
 de desvío sigma (cm) en cada coordenada de cada grano y en la posición de la base, antes del suavizado.
@@ -19,9 +19,10 @@ caso = sys.argv[1]
 sigma = float(sys.argv[2]) if len(sys.argv) > 2 else 1.4e-4
 semilla = int(sys.argv[3]) if len(sys.argv) > 3 else 0
 umbrales = [float(u) for u in (sys.argv[4].split(',') if len(sys.argv) > 4 else ('1', '0.5', '0.3'))]
-roi = (-9.3, 9.3, -10.0, 20.0)
+roi = tuple(float(v) for v in sys.argv[5].split(',')) if len(sys.argv) > 5 else (-9.3, 9.3, -10.0, 20.0)   # xmin,xmax,ymin,ymax en cm
+ROI_DEF = roi == (-9.3, 9.3, -10.0, 20.0)
 root = '/data/manuel/granular/anal-unav'
-out = f'{root}/proc/ruido/{caso}_s{sigma:g}_r{semilla}'; os.makedirs(out, exist_ok=True)
+out = f'{root}/proc/ruido/{caso}_s{sigma:g}_r{semilla}' + ('' if ROI_DEF else '_roi' + '_'.join(f'{v:g}' for v in roi)); os.makedirs(out, exist_ok=True)
 d_cm, g_cm = 0.5, 980.0
 Tm = (d_cm / g_cm) ** 0.5
 Fesc = g_cm; Pesc = g_cm * d_cm / Tm; Vesc = d_cm / Tm
@@ -73,6 +74,16 @@ eje = inroi & (np.abs(X) < 0.5)
 yb = np.arange(roi[2], roi[3] + 1e-9, 0.5)
 Vinf = -d['VY']
 
+# perfil exacto sobre el eje resuelto en fase (fase del ajuste de la base, sin el +1/2 del PRL), 32 bins por período
+ph = bs['fase'](tc) % 1.0; NF = 32; kb = np.minimum((ph * NF).astype(int), NF - 1)
+with open(f'{out}/eje_fase.csv', 'w') as fh:
+    fh.write('# eje |x|<0.5 cm; bins de 0.5 cm en y y %d bins de fase del ajuste por período; F y v a lo largo del flujo (-y), exactas, todas las muestras\n' % NF)
+    fh.write('y_centro,k,fase_centro,n,F_exacta,v_exacta\n')
+    for j in range(len(yb) - 1):
+        mj = eje & (Y >= yb[j]) & (Y < yb[j + 1])
+        for k in range(NF):
+            mk = mj & (kb[None, :] == k); nn = int(mk.sum())
+            fh.write('%.2f,%d,%.5f,%d,%s,%s\n' % ((yb[j] + yb[j + 1]) / 2, k, (k + .5) / NF, nn, '%.6g' % np.mean(Fx[mk]) if nn >= 5 else 'nan', '%.6g' % np.mean(vx_[mk]) if nn >= 5 else 'nan'))
 cob = []
 for u in umbrales:
     CX, CY, val = fuerza_contacto(d['VX'], d['VY'], d['AX'], d['AY'], vB, mu_d, g_cm, u, 'y')

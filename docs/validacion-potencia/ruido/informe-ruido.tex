@@ -64,6 +64,12 @@ Se ajustó $F=(\ave{v}-v_D)/\tau$ sobre los 60 bins (tabla~\ref{tab:eje}); $\tau
 El ruido de $1.4\times10^{-4}$~cm cambia cobertura, fidelidad y cociente en $\le0.01$. Lo que decide es el umbral: con 0.3~cm/s la inferida recupera el 102\,\% de la exacta con paredes móviles y el 79\,\% con paredes fijas (con 1~cm/s, 62\,\% y 23\,\%).
 \end{clave}
 
+\section{ROI del campo de visión}
+Los experimentales piden repetir la tabla con el ROI restringido a su campo de visión: 6.4~cm de ancho centrado en el eje ($|x|\le3.2$~cm) y desde $y=13$~cm aguas arriba hasta $y=-3$~cm aguas abajo. Se usa el mismo análisis con ruido. Al recortar el ROI, las trayectorias se interrumpen al salir del campo y las derivadas se calculan solo en los tramos continuos, como en la cámara. El ROI no incluye las paredes ni la cuña, por lo que se tabula solo el total. La cobertura y la fidelidad son entonces las de la zona observada, no las del silo completo, y la potencia exacta total es la de esa zona (de ahí su menor valor).
+\begin{table}[ht]\centering\small\caption{Potencia traslacional total en el ROI del campo de visión ($|x|\le3.2$, $-3\le y\le13$~cm), con $\sigma=1.4\times10^{-4}$~cm. Definiciones como en la tabla~\ref{tab:cf}; la última columna es la potencia exacta total por período.}\label{tab:roi}
+\tabroi\end{table}
+Con respecto al ROI completo (tabla~\ref{tab:cf}), la cobertura casi no cambia ($\le0.04$). La fidelidad baja en \code{053-f} (por ejemplo 0.48 a 0.35 con 1~cm/s) y sube levemente en \code{053-m}, de modo que el cociente inferida/exacta pasa de 0.23 a 0.16 en \code{053-f} y de 0.62 a 0.70 en \code{053-m} con 1~cm/s. No se analizó la causa de este cambio de fidelidad.
+
 \section{Limitaciones}
 Una realización de ruido por semilla (tres semillas dan lo mismo), sin cuantización, sin pérdidas de detección y con $\sigma$ fijo: no se estudia la sensibilidad a un ruido mayor. Los $\tau$ y $v_D$ de la tabla~\ref{tab:eje} son ajustes propios. Las salidas completas (perfiles por umbral y semilla) están en \code{ruido/csv/}; los scripts son \code{validar\_ruido.py}, \code{resumen\_ruido.py} y \code{tablas\_ruido.py}.
 \end{document}

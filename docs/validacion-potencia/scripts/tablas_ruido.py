@@ -36,4 +36,11 @@ for c in ('pot-053-f', 'pot-053-m'):
             s += f'\\code{{{nom(c)}}} & {sg} & {r.umbral:g} & {100*r.frac_validas:.0f}\\,\\% & {r.cobertura:.2f} & {r.fidelidad:.2f} & {r.inferida_sobre_exacta:.2f} \\\\\n'
     s += r'\addlinespace' + '\n'
 L.append(s + r'\bottomrule\end{tabular}}' + '\n')
+s = r'\newcommand{\tabroi}{\begin{tabular}{@{}lrrrrrr@{}}\toprule' + '\n' + r'Caso & umbral & válidas & cobertura & fidelidad & inferida / exacta & exacta (m g d) \\\midrule' + '\n'
+for c in ('pot-053-f', 'pot-053-m'):
+    D = pd.read_csv(f'{R}/{c}_{S}_roi-3.2_3.2_-3_13/cobfid.csv', comment='#')
+    for _, r in D.iterrows():
+        s += f'\\code{{{nom(c)}}} & {r.umbral:g} & {100*r.frac_validas:.0f}\\,\\% & {r.cobertura:.2f} & {r.fidelidad:.2f} & {r.inferida_sobre_exacta:.2f} & {n(r.exacta, 2)} \\\\\n'
+    s += r'\addlinespace' + '\n'
+L.append(s + r'\bottomrule\end{tabular}}' + '\n')
 open(f'{O}/tablas-ruido.tex', 'w').write(''.join(L))
