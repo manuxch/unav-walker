@@ -74,10 +74,10 @@ eje = inroi & (np.abs(X) < 0.5)
 yb = np.arange(roi[2], roi[3] + 1e-9, 0.5)
 Vinf = -d['VY']
 
-# perfil exacto sobre el eje resuelto en fase (fase del ajuste de la base, sin el +1/2 del PRL), 32 bins por período
-ph = bs['fase'](tc) % 1.0; NF = 32; kb = np.minimum((ph * NF).astype(int), NF - 1)
+# perfil exacto sobre el eje resuelto en fase (fase del ajuste de la base en la coordenada a favor del flujo, = fase del ajuste sobre y + 1/2), 20 bins por período
+ph = (bs['fase'](tc) + 0.5) % 1.0; NF = 20; kb = np.minimum((ph * NF).astype(int), NF - 1)
 with open(f'{out}/eje_fase.csv', 'w') as fh:
-    fh.write('# eje |x|<0.5 cm; bins de 0.5 cm en y y %d bins de fase del ajuste por período; F y v a lo largo del flujo (-y), exactas, todas las muestras\n' % NF)
+    fh.write('# eje |x|<0.5 cm; bins de 0.5 cm en y y %d bins de fase (ajuste, coordenada del flujo) por período; F y v a lo largo del flujo (-y), exactas, todas las muestras\n' % NF)
     fh.write('y_centro,k,fase_centro,n,F_exacta,v_exacta\n')
     for j in range(len(yb) - 1):
         mj = eje & (Y >= yb[j]) & (Y < yb[j + 1])

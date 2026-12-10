@@ -39,3 +39,7 @@ La inferencia recupera la forma de la potencia (r celda a celda 0.82–0.93 en e
 ## Reanálisis con ruido pedido por los coautores (2026-12-09)
 - [hecho] `pot-053-f` y `pot-053-m`, σ = 1.4e-4 cm en granos y base, umbrales 1, 0.5, 0.3 cm/s, semillas 0-2 (idénticas a ±0.01). Script `scripts/validar_ruido.py` (salidas en `proc/ruido/`), `resumen_ruido.py`, `informe_ruido.py`; resultados y figura en `ruido/` (`RESULTADOS-RUIDO.md`, `eje-ruido.png`, `eje_ajuste.csv`, `csv/`). Sin commitear.
 - Resultado: el ruido no cambia nada; manda el umbral (inferida/exacta 053-f: 0.23, 0.60, 0.79; 053-m: 0.62, 0.91, 1.02 para 1, 0.5, 0.3 cm/s). F cambia de signo en y ≈ 1.1 cm; F ≈ (⟨v⟩−v_D)/τ con r = 0.98 (ajuste propio: τ = 15.6 / 9.8 ms, v_D = 1.19 / 1.11 cm/s).
+
+## ROI del campo de visión y movilidad ponderada por la fase (2026-12-10)
+- [hecho] ROI |x|<=3.2, -3<=y<=13 cm con ruido (053-f/m): sección 5 de `ruido/informe-ruido.tex`. `validar_ruido.py` acepta el ROI (5.º argumento) y escribe `eje_fase.csv` (20 bins de fase, fase del ajuste + 1/2).
+- [hecho] Prueba Σ χ_k F_k Δφ vs <v>-v_D con los χ_k de los experimentales (10 ventanas), v_D = 1.083 cm/s (deriva del grano aislado, Karnopp; `bin/grano_aislado`). Pendiente 0.87 (053-f) y 0.99 (090-f) ponderando por fase, 1.47 y 1.71 sin ponderar. Scripts `chi_walker.py`, `prediccion_fase.py`; sección 6 del informe de ruido. Pendiente opcional: 053-m, no linealidad (F llega a 0.1–0.3 g, χ_k a 0.005 g), desvío de +0.07 cm/s.

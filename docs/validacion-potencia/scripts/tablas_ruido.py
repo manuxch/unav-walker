@@ -43,4 +43,10 @@ for c in ('pot-053-f', 'pot-053-m'):
         s += f'\\code{{{nom(c)}}} & {r.umbral:g} & {100*r.frac_validas:.0f}\\,\\% & {r.cobertura:.2f} & {r.fidelidad:.2f} & {r.inferida_sobre_exacta:.2f} & {n(r.exacta, 2)} \\\\\n'
     s += r'\addlinespace' + '\n'
 L.append(s + r'\bottomrule\end{tabular}}' + '\n')
+import json
+s = r'\newcommand{\tabpred}{\begin{tabular}{@{}lrrrrrr@{}}\toprule' + '\n' + r' & \multicolumn{3}{c}{ponderada por fase} & \multicolumn{3}{c}{$\chi_k=\bar\chi$ uniforme} \\\cmidrule(lr){2-4}\cmidrule(lr){5-7}' + '\n' + r'Caso & pendiente & $r$ & rms (cm/s) & pendiente & $r$ & rms (cm/s) \\\midrule' + '\n'
+for c in ('pot-053-f', 'pot-090-f'):
+    j = json.load(open(f'{O}/prediccion_fase_{c}.json'))
+    s += f"\\code{{{nom(c)}}} & {j['pend_pond']:.2f} & {j['r_pond']:.3f} & {j['rms_res_pond']:.2f} & {j['pend_unif']:.2f} & {j['r_unif']:.3f} & {j['rms_res_unif']:.2f} \\\\\n"
+L.append(s + r'\bottomrule\end{tabular}}' + '\n')
 open(f'{O}/tablas-ruido.tex', 'w').write(''.join(L))

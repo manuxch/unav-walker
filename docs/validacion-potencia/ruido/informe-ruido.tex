@@ -70,6 +70,34 @@ Los experimentales piden repetir la tabla con el ROI restringido a su campo de v
 \tabroi\end{table}
 Con respecto al ROI completo (tabla~\ref{tab:cf}), la cobertura casi no cambia ($\le0.04$). La fidelidad baja en \code{053-f} (por ejemplo 0.48 a 0.35 con 1~cm/s) y sube levemente en \code{053-m}, de modo que el cociente inferida/exacta pasa de 0.23 a 0.16 en \code{053-f} y de 0.62 a 0.70 en \code{053-m} con 1~cm/s. No se analizó la causa de este cambio de fidelidad.
 
+\section{Movilidad ponderada por la fase sobre el eje}
+Los experimentales proponen que la respuesta de la deriva a una fuerza depende de la fase del ciclo en que actúa, mediante coeficientes $\chi_k$ (10 ventanas de ancho $\Delta\varphi=0.1$ de ciclo), de modo que
+\begin{equation}
+\ave{v}-v_D \simeq \sum_k \chi_k\,\frac{F_k}{m}\,\Delta\varphi ,
+\end{equation}
+donde $F_k/m$ es la fuerza de contacto exacta media a lo largo del flujo en la ventana $k$. Se prueba esto con las fuerzas exactas de la simulación, en cada bin de $y$ del eje ($|x|<0.5$~cm, bins de 0.5~cm), y se compara con $\ave{v}-v_D$.
+
+\paragraph{Datos de entrada.} Los $\chi_k$ son los que pasaron los experimentales, en ms: $2.74,\ 0.62,\ 0.00,\ 14.18,\ 17.71,\ 12.71,\ 17.19,\ 17.25,\ 12.25,\ 7.25$ ($k=0,\dots,9$; media 10.19~ms $=\tau$). Se calcularon con el walker de Coulomb del paquete sobre la base experimental, aplicando una fuerza de media $0.005\,g$ solo dentro de cada ventana. Como control, el mismo walker con la base de la simulación reproduce la tabla (media 10.27~ms). La fase es la del ajuste de la base en la coordenada a favor del flujo, que en la simulación es la fase del ajuste sobre $y$ más $1/2$ (la convención del informe principal). Se promedia sobre todas las muestras de cada ventana, no solo las válidas.
+
+\paragraph{Deriva libre.} No se ajusta: se toma la deriva del grano aislado en el simulador, con Karnopp, la misma base y $\mu=0.28$ (\code{bin/grano\_aislado}): $v_D=1.083$~cm/s a favor del flujo, contra 1.08~cm/s del experimento. La movilidad del grano aislado da $\tau_\text{ef}\approx10.0$~ms con Karnopp y $10.1$~ms con Coulomb. Por lo tanto se usan los $\chi_k$ tal cual, y la comparación no tiene parámetros libres. El valor $v_D\approx1.19$~cm/s del ajuste libre de las secciones anteriores no es la deriva de un grano aislado.
+
+\paragraph{Resultado.} Las pendientes son las de la regresión de $\ave{v}-v_D$ contra la predicción sobre los 60 bins (1 sería acuerdo perfecto); ``rms'' es el residuo cuadrático medio.
+\begin{table}[ht]\centering\small\caption{Predicción $\sum_k\chi_kF_k\Delta\varphi$ contra $\ave{v}-v_D$ sobre el eje, con fuerzas exactas y $v_D=1.083$~cm/s. A la derecha, la misma comparación con $\chi_k$ uniforme igual a su media ($\bar\chi=10.19$~ms), es decir sin ponderar por la fase.}\label{tab:pred}
+\resizebox{\textwidth}{!}{\tabpred}\end{table}
+\begin{figure}[ht]\centering
+\includegraphics[width=0.92\textwidth]{prediccion_fase_pot-053-f.png}\\[4pt]\includegraphics[width=0.92\textwidth]{prediccion_fase_pot-090-f.png}
+\caption{Arriba \code{053-f}, abajo \code{090-f}. En cada fila, a la izquierda: $\ave{v}-v_D$ (negro), predicción ponderada por la fase (rojo) y predicción sin ponderar (azul), en función de $y$; a la derecha: lo observado contra lo predicho en cada bin; la línea es la identidad.}\label{fig:pred}\end{figure}
+
+\begin{clave}
+\begin{itemize}
+\item Ponderar por la fase mejora mucho la predicción: la pendiente pasa de 1.47 a 0.87 en \code{053-f} y de 1.71 a 0.99 en \code{090-f}, y el residuo baja. Sin ponderar, la fuerza media corresponde a una movilidad efectiva de $\approx14$~ms, no de 10~ms.
+\item En \code{090-f} la predicción reproduce la pendiente; en \code{053-f} la sobreestima en un 15--20\,\% en el lecho ($-1.03$ contra $-0.87$~cm/s a $y\approx15$~cm).
+\item Queda un desvío constante de $\approx+0.07$~cm/s en ambos casos, que no se analizó.
+\end{itemize}
+\end{clave}
+
+\paragraph{Alcance.} La prueba confirma que los $\chi_k$ del walker de Coulomb, con una fuerza pequeña, explican la deriva en el silo con Karnopp y fuerzas exactas. No demuestra que la respuesta sea lineal para fuerzas grandes: $F_k$ llega a $0.1$--$0.3\,g$ en las fases de compresión, muy por encima de los $0.005\,g$ con que se calcularon los $\chi_k$; ese podría ser el origen de la sobreestimación en \code{053-f}, pero no se verificó. Los $\chi_k$ no se obtuvieron ajustando estos datos, de modo que la comparación es independiente. No se corrió \code{053-m}.
+
 \section{Limitaciones}
 Una realización de ruido por semilla (tres semillas dan lo mismo), sin cuantización, sin pérdidas de detección y con $\sigma$ fijo: no se estudia la sensibilidad a un ruido mayor. Los $\tau$ y $v_D$ de la tabla~\ref{tab:eje} son ajustes propios. Las salidas completas (perfiles por umbral y semilla) están en \code{ruido/csv/}; los scripts son \code{validar\_ruido.py}, \code{resumen\_ruido.py} y \code{tablas\_ruido.py}.
 \end{document}
