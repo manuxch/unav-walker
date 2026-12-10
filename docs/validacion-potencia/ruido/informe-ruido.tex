@@ -77,7 +77,11 @@ Los experimentales proponen que la respuesta de la deriva a una fuerza depende d
 \end{equation}
 donde $F_k/m$ es la fuerza de contacto exacta media a lo largo del flujo en la ventana $k$. Se prueba esto con las fuerzas exactas de la simulación, en cada bin de $y$ del eje ($|x|<0.5$~cm, bins de 0.5~cm), y se compara con $\ave{v}-v_D$.
 
-\paragraph{Datos de entrada.} Los $\chi_k$ son los que pasaron los experimentales, en ms: $2.74,\ 0.62,\ 0.00,\ 14.18,\ 17.71,\ 12.71,\ 17.19,\ 17.25,\ 12.25,\ 7.25$ ($k=0,\dots,9$; media 10.19~ms $=\tau$). Se calcularon con el walker de Coulomb del paquete sobre la base experimental, aplicando una fuerza de media $0.005\,g$ solo dentro de cada ventana. Como control, el mismo walker con la base de la simulación reproduce la tabla (media 10.27~ms). La fase es la del ajuste de la base en la coordenada a favor del flujo, que en la simulación es la fase del ajuste sobre $y$ más $1/2$ (la convención del informe principal). Se promedia sobre todas las muestras de cada ventana, no solo las válidas.
+\paragraph{Datos de entrada.} Los $\chi_k$ son los que pasaron los experimentales (tabla~\ref{tab:chi}; media 10.19~ms $=\tau$). Se calcularon con el walker de Coulomb del paquete sobre la base experimental, aplicando una fuerza de media $0.005\,g$ solo dentro de cada ventana. Como control, el mismo walker con la base de la simulación reproduce la tabla (media 10.27~ms). La fase es la del ajuste de la base en la coordenada a favor del flujo, que en la simulación es la fase del ajuste sobre $y$ más $1/2$ (la convención del informe principal). Se promedia sobre todas las muestras de cada ventana, no solo las válidas.
+
+\begin{table}[ht]\centering\small\caption{Coeficientes $\chi_k$ (ms) de las 10 ventanas de fase, $k=0,\dots,9$.}\label{tab:chi}
+\begin{tabular}{@{}lrrrrrrrrrr@{}}\toprule $k$ & 0 & 1 & 2 & 3 & 4 & 5 & 6 & 7 & 8 & 9 \\\midrule
+$\chi_k$ & 2.74 & 0.62 & 0.00 & 14.18 & 17.71 & 12.71 & 17.19 & 17.25 & 12.25 & 7.25 \\\bottomrule\end{tabular}\end{table}
 
 \paragraph{Deriva libre.} No se ajusta: se toma la deriva del grano aislado en el simulador, con Karnopp, la misma base y $\mu=0.28$ (\code{bin/grano\_aislado}): $v_D=1.083$~cm/s a favor del flujo, contra 1.08~cm/s del experimento. La movilidad del grano aislado da $\tau_\text{ef}\approx10.0$~ms con Karnopp y $10.1$~ms con Coulomb. Por lo tanto se usan los $\chi_k$ tal cual, y la comparación no tiene parámetros libres. El valor $v_D\approx1.19$~cm/s del ajuste libre de las secciones anteriores no es la deriva de un grano aislado.
 
