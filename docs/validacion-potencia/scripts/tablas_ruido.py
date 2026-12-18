@@ -1,7 +1,7 @@
 """Genera ruido/tablas-ruido.tex (tablas del informe con ruido) desde proc/ruido."""
 import pandas as pd
 R = '/data/manuel/granular/anal-unav/proc/ruido'; O = '/home/manuel/granular/unav-walker/docs/validacion-potencia/ruido'
-S = 's0.00014_r0'; U = ('1', '0.5', '0.3'); nom = lambda c: c.replace('pot-', '')
+S = 's0.00014_r0_unif'; U = ('1', '0.5', '0.3'); nom = lambda c: c.replace('pot-', '')
 n = lambda v, d=1: f'{v:.{d}f}'.replace('-', '$-$')
 L = []
 for c in ('pot-053-f', 'pot-053-m'):
@@ -29,10 +29,10 @@ for c in ('pot-053-f', 'pot-053-m'):
 L.append(s + r'\bottomrule\end{tabular}}' + '\n')
 s = r'\newcommand{\tabcobfidruido}{\begin{tabular}{@{}lrrrrrr@{}}\toprule' + '\n' + r'Caso & $\sigma$ (cm) & umbral & válidas & cobertura & fidelidad & inferida / exacta \\\midrule' + '\n'
 for c in ('pot-053-f', 'pot-053-m'):
-    for tag, sg in (('s0_r0', '0'), (S, r'$1.4\times10^{-4}$')):
+    for tag, sg in (('s0_r0_unif', '0'), (S, r'$1.4\times10^{-4}$')):
         D = pd.read_csv(f'{R}/{c}_{tag}/cobfid.csv', comment='#')
         for _, r in D.iterrows():
-            if tag == 's0_r0' and r.umbral != 1: continue
+            if tag == 's0_r0_unif' and r.umbral != 1: continue
             s += f'\\code{{{nom(c)}}} & {sg} & {r.umbral:g} & {100*r.frac_validas:.0f}\\,\\% & {r.cobertura:.2f} & {r.fidelidad:.2f} & {r.inferida_sobre_exacta:.2f} \\\\\n'
     s += r'\addlinespace' + '\n'
 L.append(s + r'\bottomrule\end{tabular}}' + '\n')
@@ -49,4 +49,34 @@ for c in ('pot-053-f', 'pot-090-f'):
     j = json.load(open(f'{O}/prediccion_fase_{c}.json'))
     s += f"\\code{{{nom(c)}}} & {j['pend_pond']:.2f} & {j['r_pond']:.3f} & {j['rms_res_pond']:.2f} & {j['pend_unif']:.2f} & {j['r_unif']:.3f} & {j['rms_res_unif']:.2f} \\\\\n"
 L.append(s + r'\bottomrule\end{tabular}}' + '\n')
+# ---- walker forzado por F_k exactas
+s = r'\newcommand{\tabforzada}{\begin{tabular}{@{}llrrrr@{}}\toprule' + '\n' + r'Caso & Predicción & pendiente & $r$ & rms (cm/s) & lecho (cm/s) \\\midrule' + '\n'
+for c in ('pot-053-f', 'pot-090-f'):
+    T = pd.read_csv(f'{O}/prediccion_forzada_{c}.csv'); J = json.load(open(f'{O}/prediccion_forzada_{c}.json'))
+    lecho = {'walker forzado (no lineal)': J['lecho_forzado'], 'lineal, sum chi_k F_k dphi': J['lecho_lineal'], 'chi uniforme (10.19 ms)': J['lecho_unif']}
+    for i, r in T.iterrows():
+        nm = {'walker forzado (no lineal)': 'walker forzado (no lineal)', 'lineal, sum chi_k F_k dphi': r'lineal $\sum_k\chi_kF_k\Delta\varphi$', 'chi uniforme (10.19 ms)': r'$\chi$ uniforme'}[r.modelo]
+        s += (f'\\code{{{nom(c)}}} & ' if i == 0 else ' & ') + f'{nm} & {r.pendiente:.2f} & {r.r:.3f} & {r.rms:.2f} & {n(lecho[r.modelo], 2)} \\\\\n'
+    s += f' & observado $\\langle v\\rangle-v_0$ & & & & {n(J["lecho_obs"], 2)} \\\\\n' + r'\addlinespace' + '\n'
+L.append(s + r'\bottomrule\end{tabular}}' + '\n')
+# residuo por franja de y (no lineal)
+s = r'\newcommand{\tabresiduo}{\begin{tabular}{@{}lrrrrrr@{}}\toprule' + '\n' + r'Caso & $-10..-5$ & $-5..0$ & $0..2$ & $2..5$ & $5..10$ & $10..20$ \\\midrule' + '\n'
+for c in ('pot-053-f', 'pot-090-f'):
+    P = pd.read_csv(f'{O}/prediccion_forzada_perfil_{c}.csv'); P = P[P.validos]; P['res'] = P.dv_obs - P.dv_forzado
+    s += f'\\code{{{nom(c)}}}' + ''.join(f" & {n(P.res[(P.y >= a) & (P.y < b)].mean(), 2)}" for a, b in ((-10, -5), (-5, 0), (0, 2), (2, 5), (5, 10), (10, 20))) + r' \\' + '\n'
+L.append(s + r'\bottomrule\end{tabular}}' + '\n')
+# granos libres
+s = r'\newcommand{\tablibres}{\begin{tabular}{@{}llrrr@{}}\toprule' + '\n' + r'Caso & Banda en $y$ (cm) & segmentos & $\langle v\rangle$ (cm/s) & error \\\midrule' + '\n'
+for c in ('pot-053-f', 'pot-090-f'):
+    G = pd.read_csv(f'{O}/granos_libres_{c}.csv'); G = G[(G.ciclos_min == 1) & G.v_media.notna()]
+    for i, (_, r) in enumerate(G.iterrows()):
+        if r.banda.startswith('-25'): continue
+        b = {'y < -15 (aguas abajo)': '$y<-15$', '-15 < y < -5 (chorro)': '$-15<y<-5$'}[r.banda]
+        s += (f'\\code{{{nom(c)}}}' if i == 0 else '') + f' & {b} & {int(r.segmentos)} & {r.v_media:.3f} & {r.error:.4f} \\\\\n'
+    s += r'\addlinespace' + '\n'
+L.append(s + r'\bottomrule\end{tabular}}' + '\n')
+# cuadros descartados por submuestrear()
+desc = [('053-f', 5.6), ('053-m', 4.4), ('090-f', 0.5), ('090-m', 5.6), ('090-p', 5.6), ('120-f', 5.6), ('120-m', 5.6), ('230-f', 5.6), ('230-m', 5.1)]
+s = r'\newcommand{\tabdescartados}{\begin{tabular}{@{}l' + 'r' * len(desc) + r'@{}}\toprule' + '\n' + 'Caso' + ''.join(f' & \\code{{{a}}}' for a, _ in desc) + r' \\\midrule' + '\n' + 'cuadros descartados' + ''.join(f' & {b:.1f}\\,\\%' for _, b in desc) + r' \\\bottomrule\end{tabular}}' + '\n'
+L.append(s)
 open(f'{O}/tablas-ruido.tex', 'w').write(''.join(L))

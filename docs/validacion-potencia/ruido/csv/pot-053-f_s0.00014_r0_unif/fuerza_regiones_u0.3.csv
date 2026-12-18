@@ -1,0 +1,10 @@
+# fuerza de contacto media por unidad de masa a lo largo del flujo (-y), cm/s2; media sobre muestras (grano,frame) de las 40 periodos dentro del ROI (-9.3, 9.3, -10.0, 20.0) cm
+# caso pot-053-f, sigma=0.00014 cm, semilla 0, umbral 0.3 cm/s
+region,N_medio,frac_validas,F_exacta_todas,F_exacta_validas,F_inferida_validas
+cuña,58.582,0.740765,-44.3293,-60.0281,-58.0687
+costados,428.592,0.739215,-72.5445,-87.1078,-82.8094
+lecho bajo,381.482,0.747278,-70.5045,-92.4936,-88.7505
+lecho alto,734.717,0.74334,-62.5366,-75.7955,-72.4307
+chorro,95.339,0.673691,5.04411,7.20655,8.65846
+aguas abajo,34.9672,0.66149,0.527637,0.437871,2.05873
+TOTAL,1733.68,0.737619,-61.1604,-76.2377,-72.7326

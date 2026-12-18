@@ -1,0 +1,7 @@
+caso,banda,ciclos_min,segmentos,v_media,error,desv
+pot-090-f,y < -15 (aguas abajo),1,0,,,
+pot-090-f,y < -15 (aguas abajo),2,0,,,
+pot-090-f,-25 < y < -15,1,0,,,
+pot-090-f,-25 < y < -15,2,0,,,
+pot-090-f,-15 < y < -5 (chorro),1,9,1.0911,0.0049974,0.014135
+pot-090-f,-15 < y < -5 (chorro),2,3,1.0881,0.0045702,0.0064632

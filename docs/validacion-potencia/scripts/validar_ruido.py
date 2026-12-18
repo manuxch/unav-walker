@@ -11,7 +11,10 @@ Convención: F_flujo = -C_y y v_flujo = -v_y (el flujo va hacia -y); unidades cm
 import sys, os, re, json
 import numpy as np
 sys.path.insert(0, '/home/manuel/granular/run-unav-walker/2026-12/analisis_sintetico')
+import emular_camara
 from emular_camara import Camara, emular, emular_base
+UNIF = bool(os.environ.get('UNIFORME'))   # todos los cuadros del simulador (ya a 2000 fps exactos), en vez de submuestrear()
+if UNIF: emular_camara.submuestrear = lambda t, fps: np.arange(len(t))
 from inferir_fuerzas import ajustar_base, derivar, fuerza_contacto
 from mapas import potencia
 
@@ -22,7 +25,7 @@ umbrales = [float(u) for u in (sys.argv[4].split(',') if len(sys.argv) > 4 else 
 roi = tuple(float(v) for v in sys.argv[5].split(',')) if len(sys.argv) > 5 else (-9.3, 9.3, -10.0, 20.0)   # xmin,xmax,ymin,ymax en cm
 ROI_DEF = roi == (-9.3, 9.3, -10.0, 20.0)
 root = '/data/manuel/granular/anal-unav'
-out = f'{root}/proc/ruido/{caso}_s{sigma:g}_r{semilla}' + ('' if ROI_DEF else '_roi' + '_'.join(f'{v:g}' for v in roi)); os.makedirs(out, exist_ok=True)
+out = f'{root}/proc/ruido/{caso}_s{sigma:g}_r{semilla}' + ('_unif' if UNIF else '') + ('' if ROI_DEF else '_roi' + '_'.join(f'{v:g}' for v in roi)); os.makedirs(out, exist_ok=True)
 d_cm, g_cm = 0.5, 980.0
 Tm = (d_cm / g_cm) ** 0.5
 Fesc = g_cm; Pesc = g_cm * d_cm / Tm; Vesc = d_cm / Tm

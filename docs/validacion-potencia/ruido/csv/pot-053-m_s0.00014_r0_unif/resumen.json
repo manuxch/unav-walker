@@ -1,0 +1,38 @@
+{
+ "caso": "pot-053-m",
+ "sigma": 0.00014,
+ "semilla": 0,
+ "mu": 0.28,
+ "cobfid": [
+  {
+   "umbral": 1.0,
+   "frac_validas": 0.5768444831838246,
+   "exacta": 32.98159147343498,
+   "exacta_validas": 23.97201720310808,
+   "inferida_validas": 18.556492682986676,
+   "cobertura": 0.7268302144369334,
+   "fidelidad": 0.7740897449623364,
+   "inferida_sobre_exacta": 0.5626318153244061
+  },
+  {
+   "umbral": 0.5,
+   "frac_validas": 0.7383580296882012,
+   "exacta": 32.98159147343498,
+   "exacta_validas": 29.891531711349554,
+   "inferida_validas": 25.327332706097042,
+   "cobertura": 0.9063095616664127,
+   "fidelidad": 0.8473079583432814,
+   "inferida_sobre_exacta": 0.7679233043225624
+  },
+  {
+   "umbral": 0.3,
+   "frac_validas": 0.8063890737041789,
+   "exacta": 32.98159147343498,
+   "exacta_validas": 31.814925589014827,
+   "inferida_validas": 28.07592558032875,
+   "cobertura": 0.9646267559477885,
+   "fidelidad": 0.882476543965984,
+   "inferida_sobre_exacta": 0.851260485805923
+  }
+ ]
+}

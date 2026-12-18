@@ -25,11 +25,19 @@
 \maketitle
 
 \begin{abstract}
-Repetimos el análisis tipo cámara de los casos \code{053-f} (paredes fijas) y \code{053-m} (móviles), que corresponden al vídeo de 2~kHz con $D\approx5.3\,d$, agregando a las posiciones ruido gaussiano de $\sigma=1.4\times10^{-4}$~cm. Se calculan la fuerza de contacto media a lo largo del flujo por región, su perfil sobre el eje del silo y la cobertura y la fidelidad de la potencia total, con umbrales de deslizamiento de 1, 0.5 y 0.3~cm/s. A este nivel de ruido las cifras no cambian respecto del análisis sin ruido (variaciones $\le0.01$, también entre tres semillas): el límite de la inferencia es el umbral. La fuerza inferida sobre las muestras válidas coincide con la exacta sobre esas mismas muestras; cambia de signo en $y\approx1.1$~cm y sigue $F=(\ave{v}-v_D)/\tau$ con $r\approx0.98$.
+Repetimos el análisis tipo cámara de los casos \code{053-f} (paredes fijas) y \code{053-m} (móviles), que corresponden al vídeo de 2~kHz con $D\approx5.3\,d$, agregando a las posiciones ruido gaussiano de $\sigma=1.4\times10^{-4}$~cm. Se calculan la fuerza de contacto media a lo largo del flujo por región, su perfil sobre el eje del silo, la cobertura y la fidelidad de la potencia total (con umbrales de 1, 0.5 y 0.3~cm/s) y, para el ROI del campo de visión, la misma tabla. Además se prueba, con las fuerzas exactas, que el walker aislado forzado por fase reproduce el exceso de velocidad sobre el eje.
+
+\textbf{Corrección (18 de diciembre).} La versión anterior de este informe usó una función del paquete que elige los cuadros de 2~kHz con una grilla temporal y descarta del 4 al 6\,\% de los cuadros, con lo que el paso de tiempo deja de ser uniforme y el suavizado Savitzky--Golay se sesga. Con todos los cuadros (que ya están a 2000~fps) cambian las cifras de las secciones~3 a~6: la fidelidad de \code{053-f} con 1~cm/s pasa de 0.48 a 0.62, y el cociente inferida/exacta con 0.3~cm/s de 0.79 a 0.94 en \code{053-f} y de 1.02 a 0.85 en \code{053-m}. Las pruebas con fuerzas exactas (sección~7) no dependen del muestreo. El ruido de $1.4\times10^{-4}$~cm sigue sin cambiar las cifras ($\le0.01$, tres semillas).
 \end{abstract}
 
 \section{Método}
-Se reutiliza el análisis del informe principal sin cambios: submuestreo a 2~kHz, derivadas por Savitzky--Golay de 5.5~ms y orden 3, fuerza de contacto $\mathbf{c}=\mathbf{a}+\mu g\,(\mathbf{v}-\mathbf{v}_B)/|\mathbf{v}-\mathbf{v}_B|$ con $\mu=0.28$, ROI $|x|\le9.3$~cm, $-10\le y\le20$~cm, 40 períodos. La única modificación es el ruido: se suma a cada coordenada de cada grano, y a la posición de la base, un valor gaussiano de $\sigma=1.4\times10^{-4}$~cm antes del suavizado y del ajuste de la base. No hay cuantización de píxel ni pérdidas de detección. Los umbrales de deslizamiento son $|\mathbf{v}-\mathbf{v}_B|>1,\ 0.5,\ 0.3$~cm/s. Se usa una semilla (0); las semillas 1 y 2 reproducen cobertura, fidelidad y cociente con diferencias $\le0.01$.
+Se reutiliza el análisis del informe principal con una corrección (sección~\ref{sec:muestreo}): se usan todos los cuadros del simulador, que ya están a 2~kHz exactos, derivadas por Savitzky--Golay de 5.5~ms y orden 3, fuerza de contacto $\mathbf{c}=\mathbf{a}+\mu g\,(\mathbf{v}-\mathbf{v}_B)/|\mathbf{v}-\mathbf{v}_B|$ con $\mu=0.28$, ROI $|x|\le9.3$~cm, $-10\le y\le20$~cm, 40 períodos. La única modificación es el ruido: se suma a cada coordenada de cada grano, y a la posición de la base, un valor gaussiano de $\sigma=1.4\times10^{-4}$~cm antes del suavizado y del ajuste de la base. No hay cuantización de píxel ni pérdidas de detección. Los umbrales de deslizamiento son $|\mathbf{v}-\mathbf{v}_B|>1,\ 0.5,\ 0.3$~cm/s. Se usa una semilla (0); las semillas 1 y 2 reproducen cobertura, fidelidad y cociente con diferencias $\le0.01$.
+
+\section{Corrección del muestreo de cuadros}\label{sec:muestreo}
+La función \code{submuestrear} del paquete elige, para cada instante de una grilla de $1/\mathrm{fps}$, el primer cuadro del simulador que lo alcanza. Como los tiempos del simulador tienen una variación relativa de $10^{-5}$, en una fracción de los pasos salta dos cuadros (tabla~\ref{tab:desc}) y el paso entre muestras es 0.5 o 1~ms. El análisis supone un paso constante igual a la mediana, de modo que en esos puntos las derivadas están mal escaladas.
+\begin{table}[ht]\centering\small\caption{Cuadros que descarta \code{submuestrear} a 2~kHz, por caso (el simulador guarda un cuadro cada 0.5~ms).}\label{tab:desc}
+\resizebox{\textwidth}{!}{\tabdescartados}\end{table}
+El efecto se ve en la velocidad: sobre las mismas muestras de \code{053-f} con $-10<y<-5$~cm, la velocidad inferida menos la exacta vale $+0.065$~cm/s con la grilla (también sin ruido) y $0.0000$~cm/s con todos los cuadros; en la tabla de la sección~\ref{sec:eje} la diferencia máxima por bin es $\le0.003$~cm/s. Con todos los cuadros el sesgo de la velocidad desaparece. Las secciones 3 a 6 se rehicieron así; la sección~7 usa solo magnitudes exactas.
 
 Convenciones. El flujo va hacia $-y$; $F=-C_y$ y $v=-v_y$ son positivas a favor del flujo, por unidad de masa (cm/s$^2$ y cm/s). $F$ es la fuerza de contacto total (grano-grano y grano-pared). Las medias son sobre muestras (grano, cuadro) de los 40 períodos y cada muestra se asigna a una región por su posición exacta (las ocho regiones del informe principal). Se distingue la exacta sobre todas las muestras (ex.), la exacta sobre las muestras válidas (ex.$_v$) y la inferida, siempre sobre las válidas (inf.). En estas simulaciones $g$ solo fija la carga normal sobre la base: los granos se mueven en un plano horizontal, sin caída libre, y por eso $\ave{v}$ bajo el orificio es $\approx1$~cm/s.
 
@@ -42,33 +50,33 @@ Las tablas~\ref{tab:ff} y~\ref{tab:fm} dan la fuerza media por región.
 
 \begin{clave}
 \begin{itemize}
-\item Sobre las mismas muestras válidas, la inferida reproduce a la exacta: en el total de \code{053-f} con 1~cm/s, $-71.1$ contra $-71.4$.
-\item Contra la exacta sobre todas las muestras hay un sesgo de selección: las muestras que deslizan tienen más fuerza ($-71$ contra $-61$ en \code{053-f}, $-141$ contra $-92$ en \code{053-m}, con 1~cm/s). La brecha se achica al bajar el umbral, porque se incluyen más muestras.
-\item Donde la fuerza es casi nula (chorro, aguas abajo) la inferida tiene un desvío negativo de $-5$ a $-14$~cm/s$^2$ con 1~cm/s.
+\item La inferida sobre las muestras válidas queda por debajo de la exacta sobre esas mismas muestras en \code{053-f} y casi la reproduce en \code{053-m}: el cociente en el total es 0.83, 0.90 y 0.95 en \code{053-f} y 0.96, 0.97 y 0.98 en \code{053-m} para 1, 0.5 y 0.3~cm/s.
+\item La exacta sobre las muestras válidas es mayor que sobre todas, porque las que deslizan tienen más fuerza: $\times1.20$ a $1.25$ en \code{053-f} y $\times1.50$ a $1.22$ en \code{053-m} (de 1 a 0.3~cm/s). En \code{053-f} con 1~cm/s la inferida ($-61.0$) coincide con la exacta sobre todas las muestras ($-61.2$), pero eso es casual: lo que se compara es la inferida con la exacta de las mismas muestras.
+\item En el chorro y aguas abajo, donde la fuerza es casi nula, la inferida ya no tiene desvío: queda entre $-1$ y $+2$~cm/s$^2$ de la exacta (la versión anterior mostraba $-5$ a $-14$, efecto del muestreo).
 \end{itemize}
 \end{clave}
 
-\section{Perfil sobre el eje}
+\section{Perfil sobre el eje}\label{sec:eje}
 \begin{figure}[ht]\centering\includegraphics[width=\textwidth]{eje-ruido.png}
 \caption{Fuerza a lo largo del flujo (arriba) y velocidad media (abajo) sobre el eje ($|x|<0.5$~cm, bins de 0.5~cm en $y$), exacta e inferida con ruido, para los tres umbrales.}\label{fig:eje}\end{figure}
-La figura~\ref{fig:eje} muestra el perfil. La fuerza es positiva (acelera) bajo $y\approx1$~cm y negativa (frena) arriba, con el cambio de signo en $y_0\approx1.1$~cm en ambos casos; la inferida lo ubica entre 0.94 y 1.09~cm (\code{053-f}) y entre 1.05 y 1.07~cm (\code{053-m}). La velocidad media inferida coincide con la exacta (diferencia $\lesssim0.1$~cm/s).
+La figura~\ref{fig:eje} muestra el perfil. La fuerza es positiva (acelera) bajo $y\approx1$~cm y negativa (frena) arriba, con el cambio de signo en $y_0\approx1.1$~cm en ambos casos (1.13 y 1.12~cm con la exacta); la inferida lo ubica entre 1.12 y 1.18~cm (\code{053-f}) y entre 1.12 y 1.14~cm (\code{053-m}). La velocidad media inferida coincide con la exacta (diferencia $\le0.003$~cm/s en cada bin).
 
-Se ajustó $F=(\ave{v}-v_D)/\tau$ sobre los 60 bins (tabla~\ref{tab:eje}); $\tau$ y $v_D$ son parámetros del ajuste, no de un modelo independiente. La correlación es $r=0.98$--$0.99$ con la exacta y $0.92$--$0.99$ con la inferida (la menor, con umbral 1~cm/s en \code{053-f}). Con la inferida $v_D$ resulta algo mayor y $\tau$ algo menor.
+Se ajustó $F=(\ave{v}-v_D)/\tau$ sobre los 60 bins (tabla~\ref{tab:eje}); $\tau$ y $v_D$ son parámetros del ajuste, no de un modelo independiente. La correlación es $r=0.98$--$0.99$ con la exacta y $0.93$--$0.99$ con la inferida (la menor, con umbral 1~cm/s en \code{053-f}). Con la inferida $\tau$ y $v_D$ resultan cercanos a los de la exacta (por ejemplo 15.6~ms y 1.19~cm/s en \code{053-f} con 1~cm/s), aunque dependen del umbral.
 \begin{table}[ht]\centering\small\caption{Cruce por cero de $F$ ($y_0$) y ajuste $F=(\ave{v}-v_D)/\tau$ sobre el eje. La serie exacta (todas) no depende del umbral.}\label{tab:eje}
 \tabeje\end{table}
 
 \section{Cobertura y fidelidad de la potencia total}
-\begin{table}[ht]\centering\small\caption{Potencia traslacional total en el ROI. Cobertura = exacta(válidas)/exacta; fidelidad = inferida(válidas)/exacta(válidas). La fila con $\sigma=0$ es el análisis anterior sin ruido.}\label{tab:cf}
+\begin{table}[ht]\centering\small\caption{Potencia traslacional total en el ROI. Cobertura = exacta(válidas)/exacta; fidelidad = inferida(válidas)/exacta(válidas). La fila con $\sigma=0$ es el mismo análisis sin ruido.}\label{tab:cf}
 \tabcobfidruido\end{table}
 \begin{clave}
-El ruido de $1.4\times10^{-4}$~cm cambia cobertura, fidelidad y cociente en $\le0.01$. Lo que decide es el umbral: con 0.3~cm/s la inferida recupera el 102\,\% de la exacta con paredes móviles y el 79\,\% con paredes fijas (con 1~cm/s, 62\,\% y 23\,\%).
+El ruido de $1.4\times10^{-4}$~cm cambia cobertura, fidelidad y cociente en $\le0.01$. Lo que decide es el umbral: de 1 a 0.3~cm/s el cociente inferida/exacta pasa de 0.30 a 0.94 con paredes fijas y de 0.56 a 0.85 con móviles. La cobertura sube de 0.47 a 0.90 (fijas) y de 0.73 a 0.96 (móviles). La fidelidad sube con el umbral en \code{053-f} (0.62 a 1.04) y bastante menos en \code{053-m} (0.77 a 0.88), por lo que con paredes móviles no se llega a recuperar toda la potencia.
 \end{clave}
 
 \section{ROI del campo de visión}
 Los experimentales piden repetir la tabla con el ROI restringido a su campo de visión: 6.4~cm de ancho centrado en el eje ($|x|\le3.2$~cm) y desde $y=13$~cm aguas arriba hasta $y=-3$~cm aguas abajo. Se usa el mismo análisis con ruido. Al recortar el ROI, las trayectorias se interrumpen al salir del campo y las derivadas se calculan solo en los tramos continuos, como en la cámara. El ROI no incluye las paredes ni la cuña, por lo que se tabula solo el total. La cobertura y la fidelidad son entonces las de la zona observada, no las del silo completo, y la potencia exacta total es la de esa zona (de ahí su menor valor).
 \begin{table}[ht]\centering\small\caption{Potencia traslacional total en el ROI del campo de visión ($|x|\le3.2$, $-3\le y\le13$~cm), con $\sigma=1.4\times10^{-4}$~cm. Definiciones como en la tabla~\ref{tab:cf}; la última columna es la potencia exacta total por período.}\label{tab:roi}
 \tabroi\end{table}
-Con respecto al ROI completo (tabla~\ref{tab:cf}), la cobertura casi no cambia ($\le0.04$). La fidelidad baja en \code{053-f} (por ejemplo 0.48 a 0.35 con 1~cm/s) y sube levemente en \code{053-m}, de modo que el cociente inferida/exacta pasa de 0.23 a 0.16 en \code{053-f} y de 0.62 a 0.70 en \code{053-m} con 1~cm/s. No se analizó la causa de este cambio de fidelidad.
+Con respecto al ROI completo (tabla~\ref{tab:cf}), la cobertura y la fidelidad cambian poco ($\le0.05$ ambas), de modo que el cociente inferida/exacta se mueve $\le0.08$: con 1, 0.5 y 0.3~cm/s da 0.27, 0.75 y 0.99 en \code{053-f} (0.30, 0.71 y 0.94 con el ROI completo) y 0.64, 0.82 y 0.88 en \code{053-m} (0.56, 0.77 y 0.85). En \code{053-f} la potencia inferida se multiplica por 3.7 de 1 a 0.3~cm/s. El campo de visión, por sí solo, no explica el comportamiento del cociente con el umbral.
 
 \section{Movilidad ponderada por la fase sobre el eje}
 Los experimentales proponen que la respuesta de la deriva a una fuerza depende de la fase del ciclo en que actúa, mediante coeficientes $\chi_k$ (10 ventanas de ancho $\Delta\varphi=0.1$ de ciclo), de modo que
@@ -96,12 +104,35 @@ $\chi_k$ & 2.74 & 0.62 & 0.00 & 14.18 & 17.71 & 12.71 & 17.19 & 17.25 & 12.25 & 
 \begin{itemize}
 \item Ponderar por la fase mejora mucho la predicción: la pendiente pasa de 1.47 a 0.87 en \code{053-f} y de 1.71 a 0.99 en \code{090-f}, y el residuo baja. Sin ponderar, la fuerza media corresponde a una movilidad efectiva de $\approx14$~ms, no de 10~ms.
 \item En \code{090-f} la predicción reproduce la pendiente; en \code{053-f} la sobreestima en un 15--20\,\% en el lecho ($-1.03$ contra $-0.87$~cm/s a $y\approx15$~cm).
-\item Queda un desvío constante de $\approx+0.07$~cm/s en ambos casos, que no se analizó.
+\item Queda un desvío positivo de $\ave{v}-v_0$ respecto de la predicción lineal que no es constante: se concentra cerca del orificio (sección~\ref{sec:forzado}).
 \end{itemize}
 \end{clave}
 
 \paragraph{Alcance.} La prueba confirma que los $\chi_k$ del walker de Coulomb, con una fuerza pequeña, explican la deriva en el silo con Karnopp y fuerzas exactas. No demuestra que la respuesta sea lineal para fuerzas grandes: $F_k$ llega a $0.1$--$0.3\,g$ en las fases de compresión, muy por encima de los $0.005\,g$ con que se calcularon los $\chi_k$; ese podría ser el origen de la sobreestimación en \code{053-f}, pero no se verificó. Los $\chi_k$ no se obtuvieron ajustando estos datos, de modo que la comparación es independiente. No se corrió \code{053-m}.
 
+\subsection{Walker forzado por los $F_k$ exactos (sin linealizar)}\label{sec:forzado}
+Los experimentales señalan que los $\chi_k$ se calcularon con una fuerza de $0.005\,g$ y que $F_k$ llega a $0.1$--$0.3\,g$ en las ventanas de compresión, y proponen forzar el walker aislado directamente con $F_k$ (fuerza constante por tramos de fase), usando su función \code{deriva\_forzada\_por\_fase} del paquete (Coulomb, $\mu_s=\mu_d=0.28$, período de 0.05~s). Para cada bin del eje se toma el $F_k$ exacto, promediado sobre todas las muestras de cada una de las 10 ventanas, y se calcula $dv=v_F-v_0$, con $v_0=1.076$~cm/s la deriva del mismo walker sin fuerza (no los 1.083 del simulador), que se compara con $\ave{v}-v_0$. La base se ajusta en la coordenada del flujo y se verifica que su fase coincide con la de los $F_k$ ($|\Delta\text{fase}|<10^{-13}$).
+\begin{table}[ht]\centering\small\caption{Predicción contra $\ave{v}-v_0$ sobre el eje (60 bins, fuerzas exactas). ``Lecho'' es la media en $y\ge10$~cm de cada predicción; el valor observado está en la fila ``observado''.}\label{tab:forzada}
+\resizebox{\textwidth}{!}{\tabforzada}\end{table}
+\begin{figure}[ht]\centering
+\includegraphics[width=0.92\textwidth]{prediccion_forzada_pot-053-f.png}\\[4pt]\includegraphics[width=0.92\textwidth]{prediccion_forzada_pot-090-f.png}
+\caption{Arriba \code{053-f}, abajo \code{090-f}. A la izquierda, $\ave{v}-v_0$ (negro) y las tres predicciones en función de $y$; a la derecha, lo observado contra lo predicho en cada bin (identidad en negro).}\label{fig:forzada}\end{figure}
+\begin{clave}
+\begin{itemize}
+\item Forzar el walker con $F_k$ sin linealizar mejora la predicción: en \code{053-f} la pendiente pasa de 0.87 a 0.97, el rms baja de 0.18 a 0.10~cm/s y la sobreestimación en el lecho, de 22\,\% a 10\,\% ($-0.94$ y $-1.04$ contra $-0.85$~cm/s observado). En \code{090-f} la pendiente es 1.06 (0.99 con la lineal) y el rms 0.09~cm/s (0.11).
+\item La respuesta satura para fuerzas grandes, como señalan los experimentales; ya no hay un factor 1.5--1.7 con una sola movilidad (pendientes 1.47 y 1.71).
+\item Con fuerzas exactas y sin ruido el argumento queda cerrado en \code{090-f}; en \code{053-f} queda una sobreestimación del 10\,\% en el lecho.
+\end{itemize}
+\end{clave}
+
+\subsection{El desvío respecto de la predicción y los granos libres}
+Los experimentales preguntan si el desvío constante de $\approx+0.07$~cm/s viene de los granos libres. Dos observaciones. Primero, en la simulación los granos sin contacto durante ciclos enteros van a $1.084$~cm/s (tabla~\ref{tab:libres}), la deriva del grano aislado ($v_D=1.083$~cm/s), no a $1.15$~cm/s como en el experimento. Se tomaron tramos de cuadros consecutivos con fuerza de contacto exactamente nula, recortados a un número entero de ciclos (100 cuadros). En \code{090-f} hay pocos tramos y no hay ninguno con $y<-15$~cm (el chorro lejano está casi vacío). Segundo, el residuo $\ave{v}-v_0$ menos la predicción no lineal no es constante (tabla~\ref{tab:residuo}): es $\approx0.01$~cm/s lejos del orificio y llega a $+0.2$~cm/s para $0<y<5$~cm. Es decir, el desvío no se debe a los granos libres, sino a la zona del orificio y del lecho. Una posible causa (no comprobada) es que la media sobre un bin de $y$ pondera por el tiempo de permanencia y la del walker, por ciclo de un grano; allí hay un gradiente fuerte de velocidad.
+\begin{table}[ht]\centering\small\caption{Velocidad media a favor del flujo de los granos sin contacto durante ciclos enteros (tramos de al menos un ciclo).}\label{tab:libres}
+\tablibres\end{table}
+\begin{table}[ht]\centering\small\caption{Residuo medio $(\ave{v}-v_0)-dv_\text{forzado}$ (cm/s) por franja de $y$ (cm).}\label{tab:residuo}
+\resizebox{\textwidth}{!}{\tabresiduo}\end{table}
+La diferencia entre el $1.15$~cm/s del experimento y los $1.084$~cm/s de los granos libres de la simulación queda sin explicar por este análisis: el simulador no la reproduce.
+
 \section{Limitaciones}
-Una realización de ruido por semilla (tres semillas dan lo mismo), sin cuantización, sin pérdidas de detección y con $\sigma$ fijo: no se estudia la sensibilidad a un ruido mayor. Los $\tau$ y $v_D$ de la tabla~\ref{tab:eje} son ajustes propios. Las salidas completas (perfiles por umbral y semilla) están en \code{ruido/csv/}; los scripts son \code{validar\_ruido.py}, \code{resumen\_ruido.py} y \code{tablas\_ruido.py}.
+Una realización de ruido por semilla (tres semillas dan lo mismo), sin cuantización, sin pérdidas de detección y con $\sigma$ fijo: no se estudia la sensibilidad a un ruido mayor. Los $\tau$ y $v_D$ de la tabla~\ref{tab:eje} son ajustes propios. Las pruebas de movilidad usan fuerzas exactas, el walker de Coulomb y solo paredes fijas (\code{053-f} y \code{090-f}); no se corrió \code{053-m}. La corrección del muestreo se aplicó a las secciones 3 a 6; el informe principal (nueve casos) usa todavía la grilla original, por lo que sus cifras con inferencia (no las exactas) están afectadas en los ocho casos con cuadros descartados. Las salidas completas están en \code{ruido/csv/}; los scripts son \code{validar\_ruido.py} (con \code{UNIFORME=1}), \code{resumen\_ruido.py}, \code{tablas\_ruido.py}, \code{prediccion\_fase.py}, \code{prediccion\_forzada.py} y \code{granos\_libres.py}.
 \end{document}

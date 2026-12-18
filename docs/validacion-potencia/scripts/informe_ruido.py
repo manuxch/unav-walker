@@ -1,9 +1,9 @@
 """Genera ruido/RESULTADOS-RUIDO.md y copia los CSV (proc/ruido -> docs/validacion-potencia/ruido/csv/)."""
 import pandas as pd, shutil, os, glob
 R = '/data/manuel/granular/anal-unav/proc/ruido'; O = '/home/manuel/granular/unav-walker/docs/validacion-potencia/ruido'
-S = 's0.00014_r0'; casos = ('pot-053-f', 'pot-053-m'); U = ('1', '0.5', '0.3')
+S = 's0.00014_r0_unif'; casos = ('pot-053-f', 'pot-053-m'); U = ('1', '0.5', '0.3')
 for c in casos:
-    for tag in (S, 's0_r0'):
+    for tag in (S, 's0_r0_unif'):
         d = f'{O}/csv/{c}_{tag}'; os.makedirs(d, exist_ok=True)
         for f in glob.glob(f'{R}/{c}_{tag}/*.csv') + glob.glob(f'{R}/{c}_{tag}/*.json'): shutil.copy(f, d)
 md = ['# Reanálisis con ruido de posición (pedido de los coautores, 2026-12-09)\n',
@@ -32,10 +32,10 @@ for _, r in A.iterrows():
 md.append('\nLa serie "exacta todas" no depende del umbral (se repite).\n\n## 3. Cobertura y fidelidad de la potencia total (energía traslacional por período, m g d)\n\n'
  '| caso | σ (cm) | umbral | frac. válidas | exacta | exacta (válidas) | inferida (válidas) | cobertura | fidelidad | inferida / exacta |\n|---|---|---:|---:|---:|---:|---:|---:|---:|---:|')
 for c in casos:
-    for tag, sg in (('s0_r0', '0'), (S, '1.4e-4')):
+    for tag, sg in (('s0_r0_unif', '0'), (S, '1.4e-4')):
         D = pd.read_csv(f'{R}/{c}_{tag}/cobfid.csv', comment='#')
         for _, r in D.iterrows():
-            if tag == 's0_r0' and r.umbral != 1: continue
+            if tag == 's0_r0_unif' and r.umbral != 1: continue
             md.append(f'| {c} | {sg} | {r.umbral:g} | {r.frac_validas:.2f} | {r.exacta:.2f} | {r.exacta_validas:.2f} | {r.inferida_validas:.2f} | {r.cobertura:.2f} | {r.fidelidad:.2f} | {r.inferida_sobre_exacta:.2f} |')
 md.append('\nLa fila σ = 0 (umbral 1) es el análisis anterior sin ruido; a σ = 1.4×10⁻⁴ cm el ruido cambia cobertura, fidelidad y cociente en ≤ 0.01: el límite de la inferencia es el umbral, no el ruido.\n')
 open(f'{O}/RESULTADOS-RUIDO.md', 'w').write('\n'.join(md) + '\n')

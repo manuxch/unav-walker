@@ -1,5 +1,5 @@
 """Resumen del reanálisis con ruido: cruces por cero de F sobre el eje, ajuste F = -(<v>-vD)/tau y figura.
-uso: resumen_ruido.py   (lee proc/ruido/<caso>_s0.00014_r0/ ; escribe docs/validacion-potencia/ruido/)"""
+uso: resumen_ruido.py   (lee proc/ruido/<caso>_s0.00014_r0_unif/ ; escribe docs/validacion-potencia/ruido/)"""
 import numpy as np, pandas as pd, matplotlib; matplotlib.use('Agg'); import matplotlib.pyplot as plt
 R = '/data/manuel/granular/anal-unav/proc/ruido'; O = '/home/manuel/granular/unav-walker/docs/validacion-potencia/ruido'
 def cruce(y, f, y0=-3.0):
@@ -11,7 +11,7 @@ rows = []; U = ('1', '0.5', '0.3')
 fig, ax = plt.subplots(2, 2, figsize=(11, 8), sharex=True, layout='constrained')
 for j, c in enumerate(('pot-053-f', 'pot-053-m')):
     for u, col in zip(U, ('C3', 'C1', 'C0')):
-        A = pd.read_csv(f'{R}/{c}_s0.00014_r0/eje_u{u}.csv', comment='#'); y = A.y_centro.values
+        A = pd.read_csv(f'{R}/{c}_s0.00014_r0_unif/eje_u{u}.csv', comment='#'); y = A.y_centro.values
         ax[0, j].plot(y, A.F_inferida_validas, color=col, label=f'inferida (válidas), umbral {u} cm/s')
         if u == '1':
             ax[0, j].plot(y, A.F_exacta_todas, 'k-', lw=2, label='exacta (todas)'); ax[0, j].plot(y, A.F_exacta_validas, 'k--', label='exacta (válidas, umbral 1)')

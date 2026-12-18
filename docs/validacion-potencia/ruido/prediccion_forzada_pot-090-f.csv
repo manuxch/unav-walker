@@ -1,0 +1,4 @@
+caso,modelo,pendiente,ordenada,r,rms
+pot-090-f,walker forzado (no lineal),1.056,0.07782,0.9806,0.09325
+pot-090-f,"lineal, sum chi_k F_k dphi",0.9856,0.0848,0.9775,0.1104
+pot-090-f,chi uniforme (10.19 ms),1.712,0.1189,0.9598,0.1562
