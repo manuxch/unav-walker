@@ -3,7 +3,11 @@ uso: validar.py caso [roi xmin,xmax,ymin,ymax en cm]"""
 import sys, os, re, json
 import numpy as np
 sys.path.insert(0, '/home/manuel/granular/run-unav-walker/2026-12/analisis_sintetico')
+import emular_camara
 from emular_camara import Camara, emular, emular_base
+# Todos los cuadros del simulador (ya a 2000 fps exactos). submuestrear() del paquete descarta 4-6 % de los cuadros y deja un paso no uniforme
+# (GRILLA=1 reproduce el análisis anterior, con ese defecto).
+if not os.environ.get('GRILLA'): emular_camara.submuestrear = lambda t, fps: np.arange(len(t))
 from comparar import analizar, comparar_celdas
 from mapas import malla, promedio_celdas, ventana_fase, VENTANAS_ESTANDAR
 import matplotlib; matplotlib.use('Agg'); import matplotlib.pyplot as plt

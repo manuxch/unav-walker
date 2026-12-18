@@ -3,7 +3,9 @@ uso: pelicula.py <caso> [frame_inicial=2000] [n_cuadros=200] [fps_salida=25]"""
 import sys, os, re, subprocess, shutil
 import numpy as np
 sys.path.insert(0, '/home/manuel/granular/run-unav-walker/2026-12/analisis_sintetico')
+import emular_camara
 from emular_camara import Camara, emular, emular_base
+if not os.environ.get('GRILLA'): emular_camara.submuestrear = lambda t, fps: np.arange(len(t))   # todos los cuadros (ver validar.py)
 from comparar import analizar
 import matplotlib; matplotlib.use('Agg')
 import matplotlib.pyplot as plt

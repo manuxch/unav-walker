@@ -50,13 +50,15 @@
   intermitente: se concentra en un pulso de unos pocos milisegundos por
   período, cuando el lecho se recomprime. El análisis de vídeo solo es
   aplicable a los instantes en que el grano desliza sobre la base
-  ($|v - v_B| > 1$~cm/s), entre el 47 y el 59\% de las muestras. Con paredes fijas recupera la forma temporal y espacial de la potencia (correlación celda a celda de
-  0.84 a 0.93 en la ventana del pulso), pero solo entre el 19 y el 31\% de
+  ($|v - v_B| > 1$~cm/s), entre el 46 y el 58\% de las muestras. Con paredes fijas recupera la forma temporal y espacial de la potencia (correlación celda a celda de
+  0.86 a 0.95 en la ventana del pulso), pero solo entre el 28 y el 35\% de
   la potencia total exacta: cubre entre el 40 y el 47\% (los demás instantes no
-  son inferibles) y subestima lo que cubre (fidelidad de 0.46 a 0.76). Con
-  paredes móviles recupera entre el 54 y el 62\%. La cobertura la fija el umbral de
-  deslizamiento: sin ruido, con 0.3~cm/s la inferida es 0.93 a 1.08 de la exacta
-  en los casos de prueba.
+  son inferibles) y subestima lo que cubre (fidelidad de 0.63 a 0.79). Con
+  paredes móviles recupera entre el 46 y el 56\% (cobertura 0.72--0.77, fidelidad
+  0.63--0.77) y la correlación celda a celda baja a 0.53--0.81. La cobertura la fija el umbral de
+  deslizamiento: sin ruido, con 0.3~cm/s la inferida es 0.97, 0.80 y 1.04 de la exacta
+  en los tres casos de prueba (\code{090-f}, \code{090-m}, \code{090-p}). Esta versión corrige el muestreo de cuadros de la anterior
+  (sección~\ref{sec:camara}), que descartaba del 4 al 6\,\% de los cuadros y sesgaba las cifras inferidas.
 \end{abstract}
 
 \tableofcontents
@@ -190,15 +192,18 @@ y el lecho bajo cede 15 al lecho alto y 6.8 a la cuña. La disipación es muy in
 
 % ---------------------------------------------------------------------------
 \section{Emulación de la cámara}
+\label{sec:camara}
 
-Se usa el paquete \code{analisis\_sintetico} sin cambios. Las posiciones del
-simulador cada 5 pasos ($\Delta t = T/100$, 2000~fps) son las
+Se usa el paquete \code{analisis\_sintetico} sin cambios, salvo el muestreo de los cuadros. Las posiciones del
+simulador cada 5 pasos ($\Delta t = T/100 = 0.5$~ms, exactamente 2000~fps) son las
 trayectorias de la ``cámara'', sin ruido ni cuantización, y se recortan al
 ROI: semiancho del silo ($|x| \le 9.3$~cm) y $-10 \le y \le 20$~cm, es decir
 $-20\,d \le y \le 40\,d$. La velocidad y la aceleración salen de un filtro de Savitzky--Golay
 (ventana 5.5~ms, orden 3) sobre cada tramo continuo de la traza. La base se
 ajusta con un desarrollo biarmónico de su posición. La fuerza se calcula
 solo si $|\vect{v} - \vect{v}_B| > 1$~cm/s, con $\mu = 0.28$ (o $0.13$ en \code{090-p}).
+
+\paragraph{Muestreo de los cuadros.} Se usan todos los cuadros del simulador. La función \code{submuestrear} del paquete elige los cuadros con una grilla temporal de $1/\mathrm{fps}$ y, como los tiempos del simulador tienen una variación relativa de $10^{-5}$, salta dos cuadros en una fracción de los pasos (6\,\% en \code{053-f}, 4--6\,\% en la mayoría de los casos, 0.5\,\% en \code{090-f}). El paso entre muestras deja de ser uniforme y el filtro de Savitzky--Golay, que supone paso constante, se sesga: por ejemplo, la velocidad inferida excedía a la exacta en $+0.065$~cm/s en el chorro de \code{053-f} sobre las mismas muestras. La versión anterior de este informe usó esa función; las cifras con inferencia de esta versión (cobertura, fidelidad, cociente, correlaciones) están rehechas con todos los cuadros. Las magnitudes exactas, las tablas del simulador y la disipación no dependen del muestreo.
 
 \paragraph{Convención de fase.} La tabla de la base da $x_B$ sobre el eje $y$ del
 simulador, y la base se mueve hacia $-y$. Un ajuste de $x_B$ da $\varphi + \pi$.
@@ -213,11 +218,11 @@ colisiones duras la velocidad final no es la media del paso, y para \code{090-f}
 potencia media de $+17$ cm$^2$/s$^3$ cuando la exacta es $-72$.
 
 \paragraph{Verificaciones del montaje} (\code{090-f}). La fricción exacta de la base
-coincide con Coulomb($v_B$) con $r = 0.993$, y con el signo opuesto da $-0.80$: el signo
-de $v_B$ es correcto. La velocidad suavizada coincide con la exacta ($r = 0.997$,
-pendiente 1.000). La fuerza inferida contra la exacta
-da $r = 0.59$ y pendiente 0.27; contra la exacta suavizada con la misma ventana,
-$r = 0.95$ y pendiente 0.81. La diferencia es el suavizado: los choques son muy
+coincide con Coulomb($v_B$) con $r = 0.993$, y con el signo opuesto da $-0.81$: el signo
+de $v_B$ es correcto. La velocidad suavizada coincide con la exacta ($r = 0.998$,
+pendiente 0.995). La fuerza inferida contra la exacta
+da $r = 0.60$ y pendiente 0.27; contra la exacta suavizada con la misma ventana,
+$r = 0.96$ y pendiente 0.81. La diferencia es el suavizado: los choques son muy
 breves frente a la ventana, que abarca 11 cuadros.
 
 % ---------------------------------------------------------------------------
@@ -280,9 +285,9 @@ medio de granos de la región.}
   La potencia que recupera el análisis de vídeo es el producto de dos factores
   (sección~\ref{sec:cobfid}): la \emph{cobertura}, fracción de la potencia exacta que cae en
   muestras inferibles, y la \emph{fidelidad}, cociente entre lo inferido y lo exacto en esas
-  muestras. Con paredes fijas la cobertura es 0.40--0.47 y la fidelidad 0.46--0.76 (total:
-  0.19--0.31); con paredes móviles, 0.70--0.78 y 0.76--0.84 (0.54--0.61). En \code{090-p},
-  donde desliza el 74\,\% de las muestras, la cobertura es 0.93 y la fidelidad 1.02.
+  muestras. Con paredes fijas la cobertura es 0.40--0.47 y la fidelidad 0.63--0.79 (total:
+  0.28--0.35); con paredes móviles, 0.72--0.77 y 0.63--0.77 (0.46--0.56). En \code{090-p},
+  donde desliza el 74\,\% de las muestras, la cobertura es 0.93 y la fidelidad 1.03.
 \end{clave}
 
 \begin{center}
@@ -294,9 +299,9 @@ medio de granos de la región.}
 {\small Energía por período en $mgd$; $N$: granos de la región en el ROI;
 desl.: fracción de muestras con deslizamiento.}
 
-Por región, la inferida de las muestras válidas es entre 0.56 y 0.87 de la
-exacta en \code{090-f} (la cuña es la peor, y aguas abajo 0.57 con muy poca potencia) y entre 0.76 y 0.94
-en \code{090-m} (sin contar aguas abajo, donde la exacta es casi nula). Los signos de
+Por región, la inferida de las muestras válidas es entre 0.65 y 0.90 de la
+exacta de esas muestras en \code{090-f} (la cuña es la peor; aguas abajo no cuenta, porque su potencia es casi nula) y entre 0.59 y 0.92
+en \code{090-m} (los costados y el lecho bajo, 0.59 y 0.61, son lo peor). Los signos de
 cada región se conservan.
 
 \subsection{Dependencia con la fase}
@@ -312,11 +317,11 @@ cada región se conservan.
 La potencia se concentra, en cada período, en pocos bines de fase (figura~\ref{fig:fase}):
 negativa (disipación en la recompresión) con paredes fijas, y un pulso
 positivo, cuando las paredes empujan el lecho, con paredes móviles. La curva
-inferida sigue la de las muestras válidas, con correlaciones por bin de 0.81 a 0.94 (0.45 en
-\code{230-f}), pero con dos defectos: el pulso se ensancha, porque la ventana
-de 5.5~ms abarca dos o tres bines de fase (cada uno dura $T/20 = 2.5$~ms), y aparecen oscilaciones de
-signo opuesto antes y después del pulso (hasta $\pm 30\,mgd$ en \code{053-f}, \code{120-f}
-y \code{230-f}; $-100$ en los de paredes móviles).
+inferida sigue la de las muestras válidas, con correlaciones por bin de 0.83 a 0.97 (0.56 en
+\code{230-f}), pero con el pico subestimado: por ejemplo $-60$ contra $-143~mgd$ por período en
+el bin extremo de \code{053-f}. Con paredes fijas la inferida no cambia de signo; con paredes móviles aparecen
+oscilaciones de signo opuesto al pulso (de $-30$ a $-72~mgd$ por período según el caso). La ventana
+de 5.5~ms abarca dos o tres bines de fase (cada uno dura $T/20 = 2.5$~ms) y reparte la energía del pulso entre ellos.
 
 \subsection{Celda a celda}
 
@@ -332,10 +337,10 @@ y \code{230-f}; $-100$ en los de paredes móviles).
   arriba \code{090-f}, abajo \code{090-m}.}
 \end{figure}
 
-En la ventana del pulso, la correlación celda a celda es 0.82--0.93 con pendientes entre
-0.56 y 0.84 (paredes fijas) y 0.64--0.82 (móviles); sobre el ciclo completo, 0.74--0.94
-con pendientes 0.48--0.77. En \code{090-p}, con la dinámica de producción, la pendiente es
-1.02 sobre el ciclo y 1.32 en el pulso, con $r = 0.99$ y $0.98$. Los mapas coinciden
+En la ventana del pulso, la correlación celda a celda es 0.86--0.95 con pendientes entre
+0.49 y 0.67 (paredes fijas) y 0.53--0.81 con pendientes 0.26--0.49 (móviles); sobre el ciclo completo, 0.57--0.95
+con pendientes 0.36--0.69. En \code{090-p}, con la dinámica de producción, la pendiente es
+1.00 sobre el ciclo y 0.92 en el pulso, con $r = 1.00$ y $0.99$. Los mapas coinciden
 en la estructura, pero el sesgo cambia de región en región.
 
 \subsection{Por qué la inferida recupera poco: cobertura y fidelidad}
@@ -362,8 +367,8 @@ potencia: casi todo es inferible.
 {\small Muestras, potencia de contacto y disipación por clase de velocidad relativa a la base
 (exacta, en el ROI).}
 
-\paragraph{Fidelidad.} En las muestras inferibles, la inferida es 0.46--0.84 de la exacta con
-paredes fijas y móviles. Parte es el suavizado: con la fuerza exacta suavizada con la misma
+\paragraph{Fidelidad.} En las muestras inferibles, la inferida es 0.63--0.79 de la exacta con
+paredes fijas y 0.63--0.77 con móviles. Parte es el suavizado: con la fuerza exacta suavizada con la misma
 ventana, la pendiente en \code{090-f} sube de 0.27 a 0.81 (sección anterior).
 
 \paragraph{El umbral.} La cobertura depende del umbral de deslizamiento, 1~cm/s en la guía,
@@ -372,10 +377,11 @@ que en los vídeos lo fija el ruido. Aquí no hay ruido y se puede bajar:
 \begin{center}\small\tabumbral\end{center}
 {\small Prueba puntual en tres casos, no un estudio de sensibilidad.}
 
-Con 0.3~cm/s la inferida es 0.93, 1.08 y 1.02 de la exacta; con 0.1~cm/s, 1.12, 1.17 y 1.01. La
-cobertura sube a 0.85--1.00, y la fidelidad pasa de 0.76--0.83 a 1.10--1.18 en los casos de
-vídeo (con umbrales bajos la inferida sobreestima). La correlación por bin de fase casi no
-cambia (0.81--0.94). Con datos reales el ruido de posición, que no está aquí, es lo que limita el umbral.
+Con 0.3~cm/s la inferida es 0.97, 0.80 y 1.04 de la exacta; con 0.1~cm/s, 1.16, 0.86 y 1.04. La
+cobertura sube a 0.84--1.00. La fidelidad de \code{090-f} pasa de 0.79 a 1.15--1.19 (con umbrales bajos
+la inferida sobreestima), la de \code{090-p} se mantiene en 1.03--1.06 y la de \code{090-m} sube solo de 0.67 a 0.84--0.86: con
+paredes móviles el umbral no basta para recuperar toda la potencia y queda un déficit de fidelidad. La correlación por bin de fase casi no
+cambia (0.79--0.97). Con datos reales el ruido de posición, que no está aquí, es lo que limita el umbral.
 
 \begin{aviso}[Limitaciones de este resultado]
   Una sola realización por caso, sin ruido ni cuantización: los errores reales de
@@ -529,8 +535,11 @@ en los tres casos, con el mismo número de filas.
   Manifiesto & \code{manifiesto.py <dir\_anal>} \\
   Película & \code{pelicula.py <caso> [cuadro\_inicial n\_cuadros fps]} \\
   Figuras de este informe & \code{figuras.py <dir\_anal>} \\
+  Verificaciones del montaje (sección~\ref{sec:camara}) & \code{verificaciones.py <caso>} \\
   \bottomrule
 \end{tabular}
 \end{center}
+
+\code{validar.py}, \code{pelicula.py} y \code{verificaciones.py} usan todos los cuadros; con la variable de entorno \code{GRILLA=1} reproducen el muestreo con la grilla de la versión anterior.
 
 \end{document}
